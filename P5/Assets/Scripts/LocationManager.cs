@@ -14,18 +14,18 @@ public class LocationManager : MonoBehaviour
     public Vector3 virtualPos;
     public Vector3 IRLRot, virtualRot;
 
-    private Transform temp;
+    private Transform cameraTransform;
     
     public void Start()
     {
-        temp = transform.Find("Camera Offset/Main Camera");
+        cameraTransform = transform.Find("Camera Offset/Main Camera");
         playerTransform = transform;
     }
     
     public void Update()
     {
-        IRLPos = temp.localPosition;
-        IRLRot = temp.localRotation.eulerAngles;
+        IRLPos = cameraTransform.localPosition;
+        IRLRot = cameraTransform.localRotation.eulerAngles;
         
         virtualPos = playerTransform.position + IRLPos;
         virtualRot = playerTransform.rotation.eulerAngles + IRLRot;
