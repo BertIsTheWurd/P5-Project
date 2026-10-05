@@ -6,13 +6,13 @@ public class LocationManager : MonoBehaviour
 {
     [Header("Stuff you can change :)")]
     [Tooltip("Stored as length and width, not radius. Player can only move half before hitting edge of playspace")]
-    public Vector2 playSpace = new Vector2(3.5f, 3.5f); //hardcoded dimensions of playspace
+    public static Vector2 playSpace = new Vector2(3.5f, 3.5f); //hardcoded dimensions of playspace
     public Transform playerTransform;
 
     [Header("Read only >:(")] 
-    public Vector3 IRLPos;
-    public Vector3 virtualPos;
-    public Vector3 IRLRot, virtualRot;
+    public static Vector3 IRLPos;
+    public static Vector3 virtualPos;
+    public static Vector3 IRLRot, virtualRot;
 
     private Transform cameraTransform;
     
