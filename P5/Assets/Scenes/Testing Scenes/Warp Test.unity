@@ -353,6 +353,18 @@ MonoBehaviour:
   virtualPos: {x: 0, y: 0, z: 0}
   IRLRot: {x: 0, y: 0, z: 0}
   virtualRot: {x: 0, y: 0, z: 0}
+--- !u!114 &1715171840
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1715171837}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53aff09dee70a684ea1ca5b25b9e8f0f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PosGainCalculator
 --- !u!1 &1895223005
 GameObject:
   m_ObjectHideFlags: 0
@@ -548,6 +560,10 @@ PrefabInstance:
       propertyPath: m_DebounceTime
       value: 0.25
       objectReference: {fileID: 0}
+    - target: {fileID: 8357972527774409956, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -555,6 +571,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6363199028930284736, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1715171839}
+    - targetCorrespondingSourceObject: {fileID: 6363199028930284736, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1715171840}
   m_SourcePrefab: {fileID: 100100000, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
