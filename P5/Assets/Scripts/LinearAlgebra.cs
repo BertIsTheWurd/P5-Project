@@ -81,7 +81,118 @@ public static class LinearAlgebra
                 }
             }
             return result;
+	}
+
+	// identity matrix with the offset stored in the 4th column. Multiplying a point by it moves the point by that offset. 
+	public static Matrix4x4 CreateTranslation(Vector3 offset)
+	{	
+		Matrix4x4 m = Matrix4x4.identity; // Identity matrix (1 on the diagonal, 0 everywhere else)
+		
+		// Place the translation values into the 4th column
+    	m.m03 = offset.x;
+		m.m13 = offset.y;
+		m.m23 = offset.z;
+
+        return m;
     }
 
+    //4x4 Rotation Matrix around the vertical Y-axis by an angle in radians.
+    // Y stays unchanged while X and Z are rotated.
+    public static Matrix4x4 CreateRotationY(float angleRad)
+    {
+        Matrix4x4 m = Matrix4x4.identity;
+
+        float cos = Mathf.Cos(angleRad);
+        float sin = Mathf.Sin(angleRad);
+        
+        // Apply 2D rotation to X and Z axes, keeping Y locked
+        // Matrix pos and values from Active rotation formula
+        m.m00 = cos;
+        m.m02 = sin;
+        m.m20 = -sin;
+        m.m22 = cos;
+        
+        return m;
+    }
     
+    // orientation matrix that points along forward, using up as a reference
+    // It makes three perpendicular unit vectors: forward (f), right (r = up × f), and a corrected up (u = f × r), and puts them in the matrix columns.
+    public static Matrix4x4 LookRotationMatrix(Vector3 forward, Vector3 up)
+    {
+        Vector3 f = Normalize(forward); //forward vector has a length of 1
+        Vector3 r = Normalize(Cross(up, f)); //vector perpendicular to both vectors
+        Vector3 u = Cross(f, r); // both vectors above are normalized, we create a 3rd vector perpendicular to both
+
+        Matrix4x4 m = Matrix4x4.identity;
+        
+        // Right (x-axis)
+        m.m00 = r.x;
+        m.m10 = r.y;
+        m.m20 = r.z;
+        // Up (Y-axis)
+        m.m01 = u.x;
+        m.m11 = u.y;
+        m.m21 = u.z;
+        // Forward (Z-axis)
+        m.m02 = f.x;
+        m.m12 = f.y;
+        m.m22 = f.z;
+
+        return m;
+    }
+
+    // Inverts a rigid transform (rotation + translation)
+    // Matrix form: [R t; 0 1] -> inverse
+    public static Matrix4x4 InvertRigidMatrix(Matrix4x4 m)
+    {
+        Matrix4x4 inv = Matrix4x4.identity;
+        
+        // Transpose the 3x3 rotation block
+        // Diagonal elements stay where they are in the matrix. Non-diagonal elements swap (thereby swapping rows and columns)
+        inv.m00 = m.m00;
+        inv.m01 = m.m10;
+        inv.m02 = m.m20;
+
+        inv.m10 = m.m01;
+        inv.m11 = m.m11;
+        inv.m12 = m.m21;
+
+        inv.m20 = m.m02;
+        inv.m21 = m.m12;
+        inv.m22 = m.m22;
+        
+        // extract translation t from 4th column
+        Vector3 t = new Vector3(m.m03, m.m13, m.m23);
+        
+        // Original does "rotate, then move by t", so to undo it we subtract t
+        // in the rotated frame. Rows of inv are already R^t, so each line is (row of R^t) · t, negated
+        inv.m03 = -(inv.m00 * t.x + inv.m01 * t.y + inv.m02 * t.z);
+        inv.m13 = -(inv.m10 * t.x + inv.m11 * t.y + inv.m12 * t.z);
+        inv.m23 = -(inv.m20 * t.x + inv.m21 * t.y + inv.m22 * t.z);
+
+        return inv;
+    }
+
+    // Transform a direction vector (rotates and scales, ignores translation)
+    public static Vector3 MultiplyMatrixDirection(Matrix4x4 m, Vector3 dir)
+    {
+        Vector4 homogeneous = new Vector4(dir.x, dir.y, dir.z, 0.0f); //Set w=0 so the translation column is ignored
+        Vector4 result = MultiplyMatrixVector(m, homogeneous); //Multiply through the 4x4 matrix
+        return new Vector3(result.x, result.y, result.z); //Convert back to 3D vector
+    }
+
+    // Generates a 4x4 Scale Matrix from an axis-scaling vector (sx, sy, sz)
+    public static Matrix4x4 CreateScale(Vector3 scale)
+    {
+        Matrix4x4 m = Matrix4x4.identity;
+
+        // Override diagonal entries in matrix (the 1s) for each spatial axis
+        m.m00 = scale.x;
+        m.m11 = scale.y;
+        m.m22 = scale.z;
+        // m.m33 remains 1.0f from identity so that w is preserved
+        
+        return m;
+    }
+
 }
