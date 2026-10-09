@@ -7,6 +7,7 @@ public class WarpCalculator : BaseMathFormulas // Inherits MonoBehaviour from Ba
     float thetaRad => circularArchAngle * Mathf.Deg2Rad; // in radians
     private float h; // h is the length of both control point handles
     float L => thetaRad * r;
+    cubicBezierControlPoints baseBezier; // the bezier all others are defined by
     
     //stuff for MakeBezierPerspectives():
     cubicBezierControlPoints[] bezierPerspectives; // array of bezier control point struct
@@ -50,6 +51,14 @@ public class WarpCalculator : BaseMathFormulas // Inherits MonoBehaviour from Ba
                 yaw * baseBezier.p_2,
                 yaw * baseBezier.p_3);
         }
+    }
+
+    void CalculateJacobian(float t0, cubicBezierControlPoints cp){ //work in progress
+        Vector3 zb = -CalculateBezierCubicDerivative(t0, cp).normalized;
+        Vector3 xb = Vector3.Cross(zb, Vector3.up).normalized;
+        Vector3 yb = Vector3.Cross(zb, xb);
+
+
     }
     
     void Start()
