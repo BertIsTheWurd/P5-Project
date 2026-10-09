@@ -23,7 +23,8 @@ public class PosGainCalculator : MonoBehaviour
     {
         if (Mathf.Abs(LocationManager.IRLPos.x) > 1 || Mathf.Abs(LocationManager.IRLPos.z) > 1)
         {
-            locationManager.playerTransform.position = new Vector3(0-LocationManager.IRLPos.x, 5, 0-LocationManager.IRLPos.z);
+            //locationManager.playerTransform.position = new Vector3(0-LocationManager.IRLPos.x, 5, 0-LocationManager.IRLPos.z);
+            locationManager.playerTransform.rotation = Quaternion.AngleAxis(180, Vector3.up);
         }
     }
 }
