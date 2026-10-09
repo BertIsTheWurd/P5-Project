@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class WarpCalculator : BaseMathFormulas // Inherits MonoBehaviour from BaseMathFormulas
+public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from BaseMathFormulas
 {
     [SerializeField] float r; //radius in meters
     [SerializeField, Range(1f, 90f)] float circularArchAngle = 90f; // angle  of circular arch
@@ -53,12 +53,24 @@ public class WarpCalculator : BaseMathFormulas // Inherits MonoBehaviour from Ba
         }
     }
 
-    void CalculateJacobian(float t0, cubicBezierControlPoints cp){ //work in progress
-        Vector3 zb = -CalculateBezierCubicDerivative(t0, cp).normalized;
-        Vector3 xb = Vector3.Cross(zb, Vector3.up).normalized;
-        Vector3 yb = Vector3.Cross(zb, xb);
+    protected Matrix4x4 CalculateJacobian(float t0, cubicBezierControlPoints cp){
+        Vector3 tangent = CalculateBezierCubicDerivative(t0, cp);
+        if (LinearAlgebra.LengthSquared(tangent) < 1e-10f) return Matrix4x4.identity; // if length is zero
 
+        Vector3 zb = LinearAlgebra.Normalize(-tangent);
 
+        Vector3 right = LinearAlgebra.Cross(Vector3.up, zb);
+        if (LinearAlgebra.LengthSquared(right) < 1e-10f) return Matrix4x4.identity; // if length is zero
+
+        Vector3 xb = LinearAlgebra.Normalize(right);
+        Vector3 yb = LinearAlgebra.Cross(zb, xb); // crossproduct of two normalized vectors gives another normalized vector
+
+        Matrix4x4 jacobian = Matrix4x4.identity;
+        jacobian.SetColumn(0, new Vector4(xb.x, xb.y, xb.z, 0f));
+        jacobian.SetColumn(1, new Vector4(yb.x, yb.y, yb.z, 0f));
+        jacobian.SetColumn(2, new Vector4(zb.x, zb.y, zb.z, 0f));
+        jacobian.SetColumn(3, new Vector4(0f, 0f, 0f, 1f));
+        return jacobian;
     }
     
     void Start()

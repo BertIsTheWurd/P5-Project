@@ -10,11 +10,14 @@ public static class LinearAlgebra
     {
         return Mathf.Sqrt((v.x * v.x) + (v.y * v.y) + (v.z * v.z));
     }
+
+    public static float LengthSquared(Vector3 v) => (v.x*v.x) + (v.y*v.y) + (v.z*v.z); // more effective than Length()
     
     // Normalize Vector: Returns a vector with the same direction as v, but with a length of 1.
     public static Vector3 Normalize(Vector3 v)
     {
-        float len = Length(v);
+        //float len = Length(v);
+        float len = LengthSquared(v); // Length() uses Mathf.Sqrt which is unnecesary
         
         // Avoid dividing by zero if the vector has no length
         if (len > 0.00001f)
@@ -83,5 +86,20 @@ public static class LinearAlgebra
             return result;
     }
 
+    public static Matrix4x4 RotateXZPlane(Vector3 v){ //R_i
+        Matrix4x4 m = Matrix4x4.identity;
+        m.SetColumn(0, new Vector4(-v.z, 0f,  v.x, 0f));
+        m.SetColumn(1, new Vector4( 0f, 1f,   0f, 0f));
+        m.SetColumn(2, new Vector4(-v.x, 0f, -v.z, 0f));
+        return m;
+    }
+
+    public static Matrix4x4 InverseRotateXZPlane(Vector3 v){ //R_i^-1
+        Matrix4x4 m = Matrix4x4.identity;
+        m.SetColumn(0, new Vector4(-v.z, 0f,  -v.x, 0f));
+        m.SetColumn(1, new Vector4( 0f, 1f,   0f, 0f));
+        m.SetColumn(2, new Vector4(v.x, 0f, -v.z, 0f));
+        return m;
+    }
     
 }
