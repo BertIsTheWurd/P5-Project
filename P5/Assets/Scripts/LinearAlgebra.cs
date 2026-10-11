@@ -11,13 +11,12 @@ public static class LinearAlgebra
         return Mathf.Sqrt((v.x * v.x) + (v.y * v.y) + (v.z * v.z));
     }
 
-    public static float LengthSquared(Vector3 v) => (v.x*v.x) + (v.y*v.y) + (v.z*v.z); // more effective than Length()
+    public static float LengthSquared(Vector3 v) => (v.x*v.x) + (v.y*v.y) + (v.z*v.z); // sometimes it's more effective than Length()
     
     // Normalize Vector: Returns a vector with the same direction as v, but with a length of 1.
     public static Vector3 Normalize(Vector3 v)
     {
-        //float len = Length(v);
-        float len = LengthSquared(v); // Length() uses Mathf.Sqrt which is unnecesary
+        float len = Length(v);
         
         // Avoid dividing by zero if the vector has no length
         if (len > 0.00001f)
@@ -56,7 +55,7 @@ public static class LinearAlgebra
     }
     
     // Transform 3D point 
-    public static Vector3 MultiplyMatrixPoint(Matrix4x4 M, Vector3 point)
+    public static Vector3   (Matrix4x4 M, Vector3 point)
     {
         Vector4 homogeneous = new Vector4(point.x, point.y, point.z, 1.0f); //take 3D vector and adds 4th value w=1
         Vector4 result = MultiplyMatrixVector(M, homogeneous); // takes 4x4 Matrix and 4D vector into multiplication method

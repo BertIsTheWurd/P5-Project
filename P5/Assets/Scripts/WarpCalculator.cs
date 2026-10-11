@@ -4,6 +4,7 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
 {
     [SerializeField] float r; //radius in meters
     [SerializeField, Range(1f, 90f)] float circularArchAngle = 90f; // angle  of circular arch
+    public Vector3 cameraOrigin = Vector3.zero;
     float thetaRad => circularArchAngle * Mathf.Deg2Rad; // in radians
     private float h; // h is the length of both control point handles
     float L => thetaRad * r;
@@ -22,7 +23,7 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
 
 
     void BaseBezierCurve(){
-        baseBezier.p_0 = Vector3.zero; // camera sits at the origin of camera space
+        baseBezier.p_0 = cameraOrigin; // camera sits at the origin of camera space
         baseBezier.p_1 = baseBezier.p_0 + h * new Vector3(0, 0, -1); // dirion user is looking in camera space times handle length
         baseBezier.p_3 = new Vector3(r*(1-Mathf.Cos(thetaRad)), 0, -r*Mathf.Sin(thetaRad));
         baseBezier.p_2 = baseBezier.p_3 - h * new Vector3(Mathf.Sin(thetaRad), 0, -Mathf.Cos(thetaRad));
@@ -71,6 +72,27 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
         jacobian.SetColumn(2, new Vector4(zb.x, zb.y, zb.z, 0f));
         jacobian.SetColumn(3, new Vector4(0f, 0f, 0f, 1f));
         return jacobian;
+    }
+
+    protected PerspectiveFusion(Mesh mesh, cubicBezierControlPoints[] bezierPerspectives){
+        
+        Vector3[] inputVertices = mesh.vertices; // Array of vertixes as Vector3 types
+        for (i = 0; i < inputVertices.Length; i++)
+        {
+            for(j = 0; j < bezierPerspectives.length; j++){
+            rotatedVertex = LinearAlgebra.MultiplyMatrixPoint(RotateXZPlane(inputVertices[i]), inputVertices[i]);
+            warpedVertex = MultiplyMatrixPoint(CalculateJacobian(DetermineParameter(inputVertices[i]), bezierPerspectives[j]), rotatedVertex);
+            invertedRotatedVertex = LinearAlgebra.MultiplyMatrixPoint(InverseRotateXZPlane(inputVertices[i]), inputVertices[i]);
+            
+            }
+        }
+        
+    }
+
+    protected float DetermineParameter(Vector3 vertex){
+        float distance = Distance(cameraOrigin, vertex);
+        float length = thetaRad * r;
+        return distance / length;
     }
     
     void Start()
