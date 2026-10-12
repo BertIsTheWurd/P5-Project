@@ -17,6 +17,7 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     float LVertical => verticalThetaRad * verticalRadius;  
 
     static readonly Vector3 CameraOrigin = Vector3.zero; // just the camera origin
+    Vector3 worldUpInCamera = Vector3.up;   // refreshed per frame
     float thetaRad => circularArchAngle * Mathf.Deg2Rad; // in radians
     private float h; // h is the length of both control point handles
     float L => thetaRad * r;
@@ -85,7 +86,7 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
 
         Vector3 zb = LinearAlgebra.Normalize(-tangent);
 
-        Vector3 right = LinearAlgebra.Cross(Vector3.up, zb);
+        Vector3 right = LinearAlgebra.Cross(worldUpInCamera, zb);
         if (LinearAlgebra.LengthSquared(right) < 1e-10f) return Matrix4x4.identity; // if length is zero
 
         Vector3 xb = LinearAlgebra.Normalize(right);
@@ -99,6 +100,10 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
         return jacobian;
     }
 
+    public void SetCameraFrame(Matrix4x4 worldToCamera){
+        worldUpInCamera = LinearAlgebra.Normalize(worldToCamera.MultiplyVector(Vector3.up));
+    }
+
     public Vector3 FuseVertex(Vector3 cameraSpaceVertex){ //vertex in camera perspective
         float t0 = DetermineParameter(cameraSpaceVertex);
         Vector3 sum = Vector3.zero;
@@ -107,7 +112,7 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
             Vector3 rotated = LinearAlgebra.MultiplyMatrixPoint(LinearAlgebra.RotateXZPlane(perspectiveDirections[j]), cameraSpaceVertex);
 
             Matrix4x4 jacobian = CalculateJacobian(t0, bezierPerspectives[j]);
-            Vector3 warped = LinearAlgebra.MultiplyMatrixPoint(jacobian, cameraSpaceVertex);
+            Vector3 warped = LinearAlgebra.MultiplyMatrixPoint(jacobian, rotated);
 
             if (t0 > T) warped += VerticalOffset(t0);      // B_mix
 
