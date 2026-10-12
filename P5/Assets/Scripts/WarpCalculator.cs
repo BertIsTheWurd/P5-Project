@@ -4,11 +4,23 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
 {
     [SerializeField] float r; //radius in meters
     [SerializeField, Range(1f, 90f)] float circularArchAngle = 90f; // angle  of circular arch
+    [SerializeField, Min(1)] int perspectiveCount = 8;
+
+    [SerializeField] float verticalRadius = 100f;             // paper's r = 100
+    [SerializeField, Range(1f, 90f)] float verticalArchAngle = 45f;
+    [SerializeField] float bendStartDistance = 30f;           // metres
+    cubicBezierControlPoints verticalBezier;
+
+    float verticalThetaRad => verticalArchAngle * Mathf.Deg2Rad;
+    float verticalH => 4f/3f * verticalRadius * Mathf.Tan(verticalThetaRad / 4f);
+    float T => bendStartDistance / L;   
+
     public Vector3 cameraOrigin = Vector3.zero;
     float thetaRad => circularArchAngle * Mathf.Deg2Rad; // in radians
     private float h; // h is the length of both control point handles
     float L => thetaRad * r;
     cubicBezierControlPoints baseBezier; // the bezier all others are defined by
+    public Vector3 XTarget;
     
     //stuff for MakeBezierPerspectives():
     cubicBezierControlPoints[] bezierPerspectives; // array of bezier control point struct
@@ -17,8 +29,11 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     float weightSum;                   // sum of w_i
 
     void Awake(){
-        h = 4f/3f * r * Mathf.Tan(thetaRad/4f);
         // h is the length of both control point handles
+        h = 4f/3f * r * Mathf.Tan(thetaRad/4f);
+        BaseBezierCurve();
+        MakeBezierPerspectives(perspectiveCount);
+        BuildVerticalCurve();
     }
 
 
@@ -54,6 +69,16 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
         }
     }
 
+    void BuildVerticalCurve(){
+        float c = Mathf.Cos(verticalThetaRad), s = Mathf.Sin(verticalThetaRad);
+
+        Vector3 p0 = cameraOrigin;
+        Vector3 p1 = p0 + verticalH * new Vector3(0, 0, -1);                       // starts straight ahead
+        Vector3 p3 = new Vector3(0, verticalRadius * (1 - c), -verticalRadius * s);
+        Vector3 p2 = p3 - verticalH * new Vector3(0, s, -c);                       // arrives tilted up
+        verticalBezier = new cubicBezierControlPoints(p0, p1, p2, p3);
+    }
+
     protected Matrix4x4 CalculateJacobian(float t0, cubicBezierControlPoints cp){
         Vector3 tangent = CalculateBezierCubicDerivative(t0, cp);
         if (LinearAlgebra.LengthSquared(tangent) < 1e-10f) return Matrix4x4.identity; // if length is zero
@@ -74,25 +99,30 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
         return jacobian;
     }
 
-    protected PerspectiveFusion(Mesh mesh, cubicBezierControlPoints[] bezierPerspectives){
-        
-        Vector3[] inputVertices = mesh.vertices; // Array of vertixes as Vector3 types
-        for (i = 0; i < inputVertices.Length; i++)
-        {
-            for(j = 0; j < bezierPerspectives.length; j++){
-            rotatedVertex = LinearAlgebra.MultiplyMatrixPoint(RotateXZPlane(inputVertices[i]), inputVertices[i]);
-            warpedVertex = MultiplyMatrixPoint(CalculateJacobian(DetermineParameter(inputVertices[i]), bezierPerspectives[j]), rotatedVertex);
-            invertedRotatedVertex = LinearAlgebra.MultiplyMatrixPoint(InverseRotateXZPlane(inputVertices[i]), inputVertices[i]);
-            
-            }
+    protected Vector3 FuseVertex(Vector3 cameraSpaceVertex){ //vertex in camera perspective
+        float t0 = DetermineParameter(cameraSpaceVertex);
+        Vector3 sum = Vector3.zero;
+
+        for (int j = 0; j < bezierPerspectives.Length; j++){
+            Matrix4x4 jacobian = CalculateJacobian(t0, bezierPerspectives[j]);
+            Vector3 warped = LinearAlgebra.MultiplyMatrixPoint(jacobian, cameraSpaceVertex);
+
+            if (t0 > T) warped += VerticalOffset(t0);      // B_mix
+
+            sum += perspectiveWeights[j] * warped;
         }
-        
-    }
+        return sum / weightSum;
+    }   
 
     protected float DetermineParameter(Vector3 vertex){
-        float distance = Distance(cameraOrigin, vertex);
-        float length = thetaRad * r;
-        return distance / length;
+        return LinearAlgebra.Length(vertex - cameraOrigin) / L;
+    }
+
+    protected Vector3 VerticalOffset(float t0){
+        float u = t0 - T;
+        Vector3 onCurve  = CalculateBezierCubicCoordinates(u, verticalBezier);
+        Vector3 straight = new Vector3(0, 0, -u * L);   // where it would be with no bend
+        return onCurve - straight;
     }
     
     void Start()
@@ -103,6 +133,6 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     // Update is called once per frame
     void Update()
     {
-        BaseBezierCurve();
+
     }
 }
