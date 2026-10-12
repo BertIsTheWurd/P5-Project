@@ -37,7 +37,7 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     }
 
     void BaseBezierCurve(){
-        baseBezier.p_0 = cameraOrigin; // camera sits at the origin of camera space
+        baseBezier.p_0 = CameraOrigin; // camera sits at the origin of camera space
         baseBezier.p_1 = baseBezier.p_0 + h * new Vector3(0, 0, -1); // dirion user is looking in camera space times handle length
         baseBezier.p_3 = new Vector3(r*(1-Mathf.Cos(thetaRad)), 0, -r*Mathf.Sin(thetaRad));
         baseBezier.p_2 = baseBezier.p_3 - h * new Vector3(Mathf.Sin(thetaRad), 0, -Mathf.Cos(thetaRad));
@@ -98,7 +98,7 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
         return jacobian;
     }
 
-    protected Vector3 FuseVertex(Vector3 cameraSpaceVertex){ //vertex in camera perspective
+    public Vector3 FuseVertex(Vector3 cameraSpaceVertex){ //vertex in camera perspective
         float t0 = DetermineParameter(cameraSpaceVertex);
         Vector3 sum = Vector3.zero;
 
