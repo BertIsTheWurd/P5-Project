@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from BaseMathFormulas
 {
-    [SerializeField] float r; //radius in meters
+    [SerializeField, Min(0.01f)] float r = 10f; //radius in meters
     [SerializeField, Range(1f, 90f)] float circularArchAngle = 90f; // angle  of circular arch
     [SerializeField, Min(1)] int perspectiveCount = 8;
 
@@ -13,7 +13,8 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
 
     float verticalThetaRad => verticalArchAngle * Mathf.Deg2Rad;
     float verticalH => 4f/3f * verticalRadius * Mathf.Tan(verticalThetaRad / 4f);
-    float T => bendStartDistance / L;   
+    float T => bendStartDistance / L; 
+    float LVertical => verticalThetaRad * verticalRadius;  
 
     static readonly Vector3 CameraOrigin = Vector3.zero; // just the camera origin
     float thetaRad => circularArchAngle * Mathf.Deg2Rad; // in radians
@@ -103,6 +104,8 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
         Vector3 sum = Vector3.zero;
 
         for (int j = 0; j < bezierPerspectives.Length; j++){
+            Vector3 rotated = LinearAlgebra.MultiplyMatrixPoint(LinearAlgebra.RotateXZPlane(perspectiveDirections[j]), cameraSpaceVertex);
+
             Matrix4x4 jacobian = CalculateJacobian(t0, bezierPerspectives[j]);
             Vector3 warped = LinearAlgebra.MultiplyMatrixPoint(jacobian, cameraSpaceVertex);
 
@@ -118,9 +121,9 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     }
 
     protected Vector3 VerticalOffset(float t0){
-        float u = t0 - T;
+        float u = (t0 - T) * L / LVertical;
         Vector3 onCurve  = CalculateBezierCubicCoordinates(u, verticalBezier);
-        Vector3 straight = new Vector3(0, 0, -u * L);   // where it would be with no bend
+        Vector3 straight = new Vector3(0, 0, -u * LVertical);
         return onCurve - straight;
     }
     
