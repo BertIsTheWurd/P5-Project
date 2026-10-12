@@ -15,7 +15,7 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     float verticalH => 4f/3f * verticalRadius * Mathf.Tan(verticalThetaRad / 4f);
     float T => bendStartDistance / L;   
 
-    public Vector3 cameraOrigin = Vector3.zero;
+    static readonly Vector3 CameraOrigin = Vector3.zero; // just the camera origin
     float thetaRad => circularArchAngle * Mathf.Deg2Rad; // in radians
     private float h; // h is the length of both control point handles
     float L => thetaRad * r;
@@ -72,7 +72,7 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     void BuildVerticalCurve(){
         float c = Mathf.Cos(verticalThetaRad), s = Mathf.Sin(verticalThetaRad);
 
-        Vector3 p0 = cameraOrigin;
+        Vector3 p0 = CameraOrigin;
         Vector3 p1 = p0 + verticalH * new Vector3(0, 0, -1);                       // starts straight ahead
         Vector3 p3 = new Vector3(0, verticalRadius * (1 - c), -verticalRadius * s);
         Vector3 p2 = p3 - verticalH * new Vector3(0, s, -c);                       // arrives tilted up
@@ -115,7 +115,7 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     }   
 
     protected float DetermineParameter(Vector3 vertex){
-        return LinearAlgebra.Length(vertex - cameraOrigin) / L;
+        return LinearAlgebra.Length(vertex - CameraOrigin) / L;
     }
 
     protected Vector3 VerticalOffset(float t0){
