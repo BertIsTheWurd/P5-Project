@@ -57,4 +57,18 @@ public class BaseMathFormulas : MonoBehaviour //Some crude mathematical non matr
             return CubicPolynomial(t, cp);
         }
     }
+
+    protected Vector3 CalculateBezierCubicDerivative(float t, cubicBezierControlPoints cp){ //the entire b'(t) mathematical function for its three periods
+        if (t < 0){
+            // d/dt [ -b(-t) ] = +b'(-t)
+            return CubicPolynomialDerivative(-t, cp);
+        }
+        else if (t > 1){
+            // d/dt [ b(1) - (t-1)·b'(1) ] = -b'(1)   (constant)
+            return -CubicPolynomialDerivative(1f, cp);
+        }
+        else{
+            return CubicPolynomialDerivative(t, cp);
+        }
+    }
 }

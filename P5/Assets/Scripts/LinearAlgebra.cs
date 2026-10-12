@@ -10,6 +10,8 @@ public static class LinearAlgebra
     {
         return Mathf.Sqrt((v.x * v.x) + (v.y * v.y) + (v.z * v.z));
     }
+
+    public static float LengthSquared(Vector3 v) => (v.x*v.x) + (v.y*v.y) + (v.z*v.z); // sometimes it's more effective than Length()
     
     // Normalize Vector: Returns a vector with the same direction as v, but with a length of 1.
     public static Vector3 Normalize(Vector3 v)
@@ -53,7 +55,7 @@ public static class LinearAlgebra
     }
     
     // Transform 3D point 
-    public static Vector3 MultiplyMatrixPoint(Matrix4x4 M, Vector3 point)
+    public static Vector3  MultiplyMatrixPoint(Matrix4x4 M, Vector3 point)
     {
         Vector4 homogeneous = new Vector4(point.x, point.y, point.z, 1.0f); //take 3D vector and adds 4th value w=1
         Vector4 result = MultiplyMatrixVector(M, homogeneous); // takes 4x4 Matrix and 4D vector into multiplication method
@@ -95,7 +97,7 @@ public static class LinearAlgebra
 
         return m;
     }
-
+    
     //4x4 Rotation Matrix around the vertical Y-axis by an angle in radians.
     // Y stays unchanged while X and Z are rotated.
     public static Matrix4x4 CreateRotationY(float angleRad)
@@ -194,5 +196,22 @@ public static class LinearAlgebra
         
         return m;
     }
+    
+    public static Matrix4x4 RotateXZPlane(Vector3 v){ //R_i
+        Matrix4x4 m = Matrix4x4.identity;
+        m.SetColumn(0, new Vector4(-v.z, 0f,  v.x, 0f));
+        m.SetColumn(1, new Vector4( 0f, 1f,   0f, 0f));
+        m.SetColumn(2, new Vector4(-v.x, 0f, -v.z, 0f));
+        return m;
+    }
 
+    public static Matrix4x4 InverseRotateXZPlane(Vector3 v){ //R_i^-1
+        Matrix4x4 m = Matrix4x4.identity;
+        m.SetColumn(0, new Vector4(-v.z, 0f,  -v.x, 0f));
+        m.SetColumn(1, new Vector4( 0f, 1f,   0f, 0f));
+        m.SetColumn(2, new Vector4(v.x, 0f, -v.z, 0f));
+        return m;
+    }
+    
 }
+
