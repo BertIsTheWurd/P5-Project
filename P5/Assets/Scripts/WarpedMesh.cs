@@ -21,6 +21,8 @@ public class WarpedMesh : MonoBehaviour
         Matrix4x4 toCamera   = cam.worldToCameraMatrix * transform.localToWorldMatrix;
         Matrix4x4 fromCamera = toCamera.inverse;
 
+        warp.SetCameraFrame(cam.worldToCameraMatrix);
+
         for (int i = 0; i < sourceVertices.Length; i++){
             Vector3 cameraSpace = toCamera.MultiplyPoint3x4(sourceVertices[i]);
             Vector3 warped = warp.FuseVertex(cameraSpace);
