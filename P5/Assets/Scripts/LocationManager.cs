@@ -13,6 +13,7 @@ public class LocationManager : MonoBehaviour
     public static Vector3 IRLPos;
     public static Vector3 virtualPos;
     public static Vector3 IRLRot, virtualRot;
+    public static Vector3 combinedPos, combinedRot;
 
     private Transform cameraTransform;
     
@@ -29,6 +30,9 @@ public class LocationManager : MonoBehaviour
         
         virtualPos = playerTransform.position + IRLPos; //position of the player in virtual space
         virtualRot = playerTransform.rotation.eulerAngles + IRLRot; //same but for angles
+        
+        combinedPos = IRLPos + virtualPos; //Players exact location in virtual space
+        combinedRot = IRLRot + virtualRot; //Players exact rotation in virtual space
     }
 }
 
