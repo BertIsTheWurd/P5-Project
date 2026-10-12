@@ -23,20 +23,21 @@ public class PosGainCalculator : MonoBehaviour
         VirtualSpaceUpdate();
     }
 
-
+    //Convert physical walking distance into virtual distance traveled along the intended Bézier path
     private void VirtualSpaceUpdate()
     {
-        currentPos = LocationManager.combinedPos; //
+        currentPos = LocationManager.combinedPos; //Real physical pos assigned to currentPos
         
         tangentVector =
-            LinearAlgebra.Normalize(warpCalculator.XTarget - previousPos);
-        physLength = LinearAlgebra.Length(currentPos - previousPos); //
+            LinearAlgebra.Normalize(warpCalculator.XTarget - previousPos); // Find vector pointing towards Xtarget, normalize it
+        physLength = LinearAlgebra.Length(currentPos - previousPos); //Length of vector of physical walk distance between updates |𝑻𝑟|
         
-        currentPos = previousPos + tangentVector * physLength;
+        //Scale unit direction vector (v_t) by step distance (|𝑻𝑟|), added to preiousPos to override currentPos
+        currentPos = previousPos + tangentVector * physLength;  
         
         locationManager.playerTransform.position = currentPos;
         
-        previousPos = LocationManager.combinedPos;
+        previousPos = LocationManager.combinedPos; //Current physical coordinate saved as previousPos
     }
     
     //Not useful function made for testing
