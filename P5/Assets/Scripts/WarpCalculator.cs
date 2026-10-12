@@ -36,7 +36,6 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
         BuildVerticalCurve();
     }
 
-
     void BaseBezierCurve(){
         baseBezier.p_0 = cameraOrigin; // camera sits at the origin of camera space
         baseBezier.p_1 = baseBezier.p_0 + h * new Vector3(0, 0, -1); // dirion user is looking in camera space times handle length
