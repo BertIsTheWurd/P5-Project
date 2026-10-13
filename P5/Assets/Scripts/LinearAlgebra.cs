@@ -199,19 +199,13 @@ public static class LinearAlgebra
     
     public static Matrix4x4 RotateXZPlane(Vector3 v){ //R_i
         Matrix4x4 m = Matrix4x4.identity;
-        m.SetColumn(0, new Vector4(-v.z, 0f,  v.x, 0f));
-        m.SetColumn(1, new Vector4( 0f, 1f,   0f, 0f));
-        m.SetColumn(2, new Vector4(-v.x, 0f, -v.z, 0f));
+        m.SetRow(0, new Vector4(-v.z, 0f,  v.x, 0f));
+        m.SetRow(1, new Vector4( 0f, 1f,   0f, 0f));
+        m.SetRow(2, new Vector4(-v.x, 0f, -v.z, 0f));
         return m;
     }
 
-    public static Matrix4x4 InverseRotateXZPlane(Vector3 v){ //R_i^-1
-        Matrix4x4 m = Matrix4x4.identity;
-        m.SetColumn(0, new Vector4(-v.z, 0f,  -v.x, 0f));
-        m.SetColumn(1, new Vector4( 0f, 1f,   0f, 0f));
-        m.SetColumn(2, new Vector4(v.x, 0f, -v.z, 0f));
-        return m;
-    }
+    public static Matrix4x4 InverseRotateXZPlane(Vector3 v) => RotateXZPlane(v).transpose;
     
 }
 
