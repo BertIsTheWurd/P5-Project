@@ -374,6 +374,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 53aff09dee70a684ea1ca5b25b9e8f0f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PosGainCalculator
+  warpCalculator: {fileID: 1715171848}
+  minLength: 0.4
+  testXTarget: {x: 0, y: 10}
+--- !u!114 &1715171848
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1715171837}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d55eacc8e7aa2b44095e994ee4a9d731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WarpCalculator
+  r: 0
+  circularArchAngle: 90
+  perspectiveCount: 8
+  verticalRadius: 100
+  verticalArchAngle: 45
+  bendStartDistance: 30
+  cameraOrigin: {x: 0, y: 0, z: 0}
+  XTarget: {x: 100, y: 100, z: 100}
 --- !u!1 &1895223005
 GameObject:
   m_ObjectHideFlags: 0
@@ -583,6 +606,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6363199028930284736, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1715171840}
+    - targetCorrespondingSourceObject: {fileID: 6363199028930284736, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1715171848}
   m_SourcePrefab: {fileID: 100100000, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
