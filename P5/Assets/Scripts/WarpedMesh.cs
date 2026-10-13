@@ -2,8 +2,8 @@ using UnityEngine;
 
 public class WarpedMesh : MonoBehaviour
 {
-    [SerializeField] WarpCalculator warp;   // drag the player object in
-    [SerializeField] Camera cam;
+    public WarpCalculator warp;   // drag the player object in
+    public Camera cam;
 
     Mesh workingMesh;
     Vector3[] sourceVertices;   // the originals, never modified

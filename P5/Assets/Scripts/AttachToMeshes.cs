@@ -4,8 +4,10 @@ public class AttachToMeshes : MonoBehaviour
 {
     private void Awake()
     {
+		Camera mainCam = Camera.main;
+		WarpCalculator warpCalc = Object.FindAnyObjectByType<WarpCalculator> ();
         //Search scene for every mesh filter. Gives back an array of MeshFilter Components
-        MeshFilter[] allMeshes = FindObjectsByType<MeshFilter>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        MeshFilter[] allMeshes = Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
 
         // Loop through the MeshFilters
         foreach (MeshFilter mf in allMeshes)
@@ -15,7 +17,10 @@ public class AttachToMeshes : MonoBehaviour
             // Check if script already is attached
             if (targetObject.GetComponent <WarpedMesh> () == null)
             {
-                targetObject.AddComponent <WarpedMesh> (); // Attach script
+				WarpedMesh newWarp = targetObject.AddComponent<WarpedMesh> ();
+
+				newWarp.cam =mainCam;
+				newWarp.warp = warpCalc;
             }
         }
         Debug.Log("Script is attached to meshes");
