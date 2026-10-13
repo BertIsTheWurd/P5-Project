@@ -13,9 +13,9 @@ public class AttachToMeshes : MonoBehaviour
             GameObject targetObject = mf.gameObject; // Get game object that owns current MeshFilter
             
             // Check if script already is attached
-            if (targetObject.GetComponent <WarpCalculator> () == null)
+            if (targetObject.GetComponent <WarpedMesh> () == null)
             {
-                targetObject.AddComponent <WarpCalculator> (); // Attach script
+                targetObject.AddComponent <WarpedMesh> (); // Attach script
             }
         }
         Debug.Log("Script is attached to meshes");
