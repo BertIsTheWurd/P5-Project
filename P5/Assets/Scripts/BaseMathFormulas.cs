@@ -46,29 +46,45 @@ public class BaseMathFormulas : MonoBehaviour //Some crude mathematical non matr
         return 2 * c + 6 * t * d;
     }
 
-    protected Vector3 CalculateBezierCubicCoordinates(float t, cubicBezierControlPoints cp){ //the entire b(t) mathematical function for its three periods
-        if (t < 0){
-            return -CubicPolynomial(-t, cp);
-        }
-        else if (t > 1){
-            return CubicPolynomial(1, cp) - (t - 1) * CubicPolynomialDerivative(1, cp);
-        }
-        else{
-            return CubicPolynomial(t, cp);
-        }
+    //protected Vector3 CalculateBezierCubicCoordinates(float t, cubicBezierControlPoints cp){ //the entire b(t) mathematical function for its three periods
+    //    if (t < 0){
+    //        return -CubicPolynomial(-t, cp);
+    //    }
+    //    else if (t > 1){
+    //        return CubicPolynomial(1, cp) - (t - 1) * CubicPolynomialDerivative(1, cp);
+    //    }
+    //    else{
+    //        return CubicPolynomial(t, cp);
+    //    }
+    //}
+
+    protected Vector3 CalculateBezierCubicCoordinates(float t, cubicBezierControlPoints cp, float L){
+        if (t < 0) return -CalculateBezierCubicCoordinates(-t, cp, L);
+
+        if (t > 1) return CubicPolynomial(1f, cp) + (t - 1f) * L * LinearAlgebra.Normalize(CubicPolynomialDerivative(1f, cp));
+
+        return CubicPolynomial(t, cp);
     }
 
-    protected Vector3 CalculateBezierCubicDerivative(float t, cubicBezierControlPoints cp){ //the entire b'(t) mathematical function for its three periods
-        if (t < 0){
-            // d/dt [ -b(-t) ] = +b'(-t)
-            return CubicPolynomialDerivative(-t, cp);
-        }
-        else if (t > 1){
-            // d/dt [ b(1) - (t-1)·b'(1) ] = -b'(1)   (constant)
-            return -CubicPolynomialDerivative(1f, cp);
-        }
-        else{
-            return CubicPolynomialDerivative(t, cp);
-        }
+    //protected Vector3 CalculateBezierCubicDerivative(float t, cubicBezierControlPoints cp){ //the entire b'(t) mathematical function for its three periods
+    //    if (t < 0){
+    //        // d/dt [ -b(-t) ] = +b'(-t)
+    //        return CubicPolynomialDerivative(-t, cp);
+    //    }
+    //    else if (t > 1){
+    //        // d/dt [ b(1) - (t-1)·b'(1) ] = -b'(1)   (constant)
+    //        return -CubicPolynomialDerivative(1f, cp);
+    //    }
+    //    else{
+    //        return CubicPolynomialDerivative(t, cp);
+    //    }
+    //}
+
+    protected Vector3 CalculateBezierCubicDerivative(float t, cubicBezierControlPoints cp){
+        if (t < 0) return CalculateBezierCubicDerivative(-t, cp);   // d/dt[-b(-t)] = b'(-t)
+
+        if (t > 1) return CubicPolynomialDerivative(1f, cp);        // direction only; it gets normalized
+        
+        return CubicPolynomialDerivative(t, cp);
     }
 }

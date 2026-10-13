@@ -18,17 +18,22 @@ public class WarpedMesh : MonoBehaviour
     }
 
     void LateUpdate(){
-        Matrix4x4 toCamera   = cam.worldToCameraMatrix * transform.localToWorldMatrix;
-        Matrix4x4 fromCamera = toCamera.inverse;
+        Transform head = cam.transform;
+        Vector3 heading = Vector3.ProjectOnPlane(head.forward, Vector3.up);
+        if (heading.sqrMagnitude < 1e-6f) heading = Vector3.ProjectOnPlane(head.up, Vector3.up); // looking straight down
+        Quaternion level = Quaternion.LookRotation(heading, Vector3.up);
 
-        warp.SetCameraFrame(cam.worldToCameraMatrix);
+        // Same construction Unity uses for worldToCameraMatrix; the (1,1,-1) scale makes -z forward
+        Matrix4x4 levelToWorld = Matrix4x4.TRS(head.position, level, new Vector3(1f, 1f, -1f));
+        Matrix4x4 toWarp   = levelToWorld.inverse * transform.localToWorldMatrix;
+        Matrix4x4 fromWarp = toWarp.inverse;
 
         for (int i = 0; i < sourceVertices.Length; i++){
-            Vector3 cameraSpace = toCamera.MultiplyPoint3x4(sourceVertices[i]);
-            Vector3 warped = warp.FuseVertex(cameraSpace);
-            outputVertices[i] = fromCamera.MultiplyPoint3x4(warped);
+            Vector3 p = toWarp.MultiplyPoint3x4(sourceVertices[i]);
+            outputVertices[i] = fromWarp.MultiplyPoint3x4(warp.FuseVertex(p));
         }
         workingMesh.vertices = outputVertices;
+        workingMesh.RecalculateNormals();
         workingMesh.RecalculateBounds();
     }
 }
