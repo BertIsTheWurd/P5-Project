@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from BaseMathFormulas
 {
-    [SerializeField, Min(0.01f)] float r = 10f; //radius in meters
+    public float r = 10f; //radius in meters
     [SerializeField, Range(1f, 90f)] float circularArchAngle = 90f; // angle  of circular arch
     [SerializeField, Min(1)] int perspectiveCount = 8;
 
@@ -18,10 +18,10 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     float LVertical => verticalThetaRad * verticalRadius;  
 
     static readonly Vector3 CameraOrigin = Vector3.zero; // just the camera origin
-    float thetaRad => circularArchAngle * Mathf.Deg2Rad; // in radians
+    public float thetaRad => circularArchAngle * Mathf.Deg2Rad; // in radians
     private float h; // h is the length of both control point handles
     float L => thetaRad * r;
-    cubicBezierControlPoints baseBezier; // the bezier all others are defined by
+    public cubicBezierControlPoints baseBezier; // the bezier all others are defined by
     public Vector3 XTarget;
     
     //stuff for MakeBezierPerspectives():
@@ -44,6 +44,8 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
         baseBezier.p_3 = new Vector3(r*(1-Mathf.Cos(thetaRad)), 0, -r*Mathf.Sin(thetaRad));
         baseBezier.p_2 = baseBezier.p_3 - h * new Vector3(Mathf.Sin(thetaRad), 0, -Mathf.Cos(thetaRad));
     } 
+
+    public Vector3 CurveEnd => new Vector3(r * (1f - Mathf.Cos(thetaRad)), 0f, -r * Mathf.Sin(thetaRad));
 
     void MakeBezierPerspectives(int m){
         //bezierPerspectives   = new cubicBezierControlPoints[m];
