@@ -5,11 +5,13 @@ public class WarpedMesh : MonoBehaviour
     public WarpCalculator warp;   // drag the player object in
     public Camera cam;
 
+    Material material;
     Mesh workingMesh;
     Vector3[] sourceVertices;   // the originals, never modified
     Vector3[] outputVertices;   // reused buffer
 
     void Start(){
+        material = GetComponent<MeshRenderer>().material;
         MeshFilter mf = GetComponent<MeshFilter>();
         sourceVertices = mf.sharedMesh.vertices;
         workingMesh = Instantiate(mf.sharedMesh);
@@ -28,6 +30,7 @@ public class WarpedMesh : MonoBehaviour
         Matrix4x4 toWarp   = levelToWorld.inverse * transform.localToWorldMatrix;
         Matrix4x4 fromWarp = toWarp.inverse;
 
+        //Mikkels old code
         for (int i = 0; i < sourceVertices.Length; i++){
             Vector3 p = toWarp.MultiplyPoint3x4(sourceVertices[i]);
             outputVertices[i] = fromWarp.MultiplyPoint3x4(warp.FuseVertex(p));
@@ -35,5 +38,9 @@ public class WarpedMesh : MonoBehaviour
         workingMesh.vertices = outputVertices;
         workingMesh.RecalculateNormals();
         workingMesh.RecalculateBounds();
+        
+        // Instead of accessing the vertices here, and handing the variables as arguments. Set those variables on the materials themselves and let URP handle calling each vertices 
+        // Everything that varies between vertices needs to be calculated in the shader itself
+        
     }
 }
