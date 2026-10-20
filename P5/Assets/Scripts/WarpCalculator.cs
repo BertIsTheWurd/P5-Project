@@ -25,9 +25,9 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     
     //stuff for MakeBezierPerspectives():
     //cubicBezierControlPoints[] bezierPerspectives; // array of bezier control point struct
-    Vector3[] perspectiveDirections;   // v_i
-    float[] perspectiveWeights;        // w_i
-    float weightSum;                   // sum of w_i
+    [Header("Do not change!")] public Vector3[] perspectiveDirections;   // v_i
+    public float[] perspectiveWeights;        // w_i
+    public float weightSum;                   // sum of w_i
 
     void Awake(){
         // h is the length of both control point handles

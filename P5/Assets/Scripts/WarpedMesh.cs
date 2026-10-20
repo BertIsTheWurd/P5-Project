@@ -9,6 +9,8 @@ public class WarpedMesh : MonoBehaviour
     Mesh workingMesh;
     Vector3[] sourceVertices;   // the originals, never modified
     Vector3[] outputVertices;   // reused buffer
+    
+    
 
     void Start(){
         material = GetComponent<MeshRenderer>().material;
@@ -42,5 +44,53 @@ public class WarpedMesh : MonoBehaviour
         // Instead of accessing the vertices here, and handing the variables as arguments. Set those variables on the materials themselves and let URP handle calling each vertices 
         // Everything that varies between vertices needs to be calculated in the shader itself
         
+        material.SetFloat("_WeightSum", warp.weightSum);
+        packMatrix();
+    }
+
+    //Pack arrays into matrix so unity will accept them
+    void packMatrix()
+    {
+        Matrix4x4 matrix1 = new Matrix4x4();
+        Matrix4x4 matrix2 = new Matrix4x4();
+        
+        Vector3[] directions = warp.perspectiveDirections;
+        float[] weights = warp.perspectiveWeights;
+        
+        Vector4[] combined = new Vector4[8];
+
+        /*
+         xxxx zzzz
+         xxxx zzzz
+         yyyy wwww
+         yyyy wwww
+        */
+        for (int i = 0; i < combined.Length; i++)
+        {
+            int j;
+            if (i < 2)
+            {
+                j = i * 4;
+                combined[j] = new Vector4(directions[j].x, directions[j+1].x, directions[j+2].x, directions[j+3].x);
+            }else if (i < 4)
+            {
+                j = (i - 2) * 4;
+                combined[j] = new Vector4(directions[j].y, directions[j+1].y, directions[j+2].y, directions[j+3].y);
+            } else if (i < 6)
+            {
+                j = (i - 4) * 4;
+                combined[j] = new Vector4(directions[j].z, directions[j+1].z, directions[j+2].z, directions[j+3].z);
+            }
+            else
+            {
+                j = (i - 6) * 4;
+                combined[i] = new Vector4(weights[j], weights[j + 1], weights[j + 2], weights[j + 3]);
+            }
+        }
+        matrix1 = new Matrix4x4(combined[0], combined[1], combined[2], combined[3]);
+        matrix2 = new Matrix4x4(combined[4], combined[5], combined[6], combined[7]);
+        
+        material.SetMatrix("_PerPak1", matrix1);
+        material.SetMatrix("_PerPak2", matrix2);
     }
 }

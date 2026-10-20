@@ -11,6 +11,7 @@ float3 sineWave(float3 X)
 }
 
 //Translates 2 4x4 Matrixes into the two arrays needed
+//Can't wait to learn HLSL has a native version of doing this
 perspective unpackMatrix(float4x4 matrix1, float4x4 matrix2)
 {
     perspective temp;
@@ -33,9 +34,9 @@ perspective unpackMatrix(float4x4 matrix1, float4x4 matrix2)
     return temp;
 }
 
-void FuseVertex_float(float3 X, float weightSum, float4x4 perDir1, float4x4 perDir2 , out float3 Warped_X)
+void FuseVertex_float(float3 X, float weightSum, float4x4 perPak1, float4x4 perPak2 , out float3 Warped_X)
 {
-    perspective pers = unpackMatrix(perDir1, perDir2);
+    perspective pers = unpackMatrix(perPak1, perPak2);
     
     Warped_X = float3(0,0,0);
     for (int j = 0; j < 8; j++)
