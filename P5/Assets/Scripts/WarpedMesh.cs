@@ -33,13 +33,13 @@ public class WarpedMesh : MonoBehaviour
         Matrix4x4 fromWarp = toWarp.inverse;
 
         //Mikkels old code
-        for (int i = 0; i < sourceVertices.Length; i++){
+        /*for (int i = 0; i < sourceVertices.Length; i++){
             Vector3 p = toWarp.MultiplyPoint3x4(sourceVertices[i]);
             outputVertices[i] = fromWarp.MultiplyPoint3x4(warp.FuseVertex(p));
         }
         workingMesh.vertices = outputVertices;
         workingMesh.RecalculateNormals();
-        workingMesh.RecalculateBounds();
+        workingMesh.RecalculateBounds();*/
         
         // Instead of accessing the vertices here, and handing the variables as arguments. Set those variables on the materials themselves and let URP handle calling each vertices 
         // Everything that varies between vertices needs to be calculated in the shader itself

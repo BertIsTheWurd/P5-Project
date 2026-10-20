@@ -1449,10 +1449,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -531.9999389648438,
-            "y": 251.99998474121094,
-            "width": 207.99993896484375,
-            "height": 312.0
+            "x": -590.3999633789063,
+            "y": -102.40000915527344,
+            "width": 206.39996337890625,
+            "height": 128.0
         }
     },
     "m_Slots": [
@@ -1464,7 +1464,7 @@
         "location"
     ],
     "m_Precision": 1,
-    "m_PreviewExpanded": true,
+    "m_PreviewExpanded": false,
     "m_DismissedVersion": 0,
     "m_PreviewMode": 2,
     "m_CustomColors": {
