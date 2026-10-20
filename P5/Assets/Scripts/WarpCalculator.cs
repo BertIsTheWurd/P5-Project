@@ -22,7 +22,6 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     private float h; // h is the length of both control point handles
     float L => thetaRad * r;
     public cubicBezierControlPoints baseBezier; // the bezier all others are defined by
-    public Vector3 XTarget;
     
     //stuff for MakeBezierPerspectives():
     //cubicBezierControlPoints[] bezierPerspectives; // array of bezier control point struct
