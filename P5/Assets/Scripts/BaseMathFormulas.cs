@@ -10,7 +10,7 @@ public class BaseMathFormulas : MonoBehaviour //Some crude mathematical non matr
     //    return difference/stepSize; //calculates derivative at x    
     //}
         
-    protected struct cubicBezierControlPoints //Can be used for both x, y and z control points for a cubic bezier 
+    public struct cubicBezierControlPoints //Can be used for both x, y and z control points for a cubic bezier 
     {
         public Vector3 p_0 { get; set; }
         public Vector3 p_1 { get; set; }
@@ -26,49 +26,65 @@ public class BaseMathFormulas : MonoBehaviour //Some crude mathematical non matr
         }
     }
 
-    protected Vector3 CubicPolynomial(float t, cubicBezierControlPoints cp){ //using polynomial coefficients
+    public Vector3 CubicPolynomial(float t, cubicBezierControlPoints cp){ //using polynomial coefficients
         Vector3 a = t * (-3 * cp.p_0 + 3 * cp.p_1); //t
         Vector3 b = t * t * (3 * cp.p_0 - 6 * cp.p_1 + 3 * cp.p_2); //t^2
         Vector3 c = t * t * t * (-cp.p_0 + 3 * cp.p_1 - 3 * cp.p_2 + cp.p_3); //t^3
         return cp.p_0 + a + b + c;
     }
 
-    protected Vector3 CubicPolynomialDerivative(float t, cubicBezierControlPoints cp){ //taking the derivative/velocity of a normal bezier curve
+    public Vector3 CubicPolynomialDerivative(float t, cubicBezierControlPoints cp){ //taking the derivative/velocity of a normal bezier curve
         Vector3 b = -3 * cp.p_0 + 3 * cp.p_1;
         Vector3 c = 3 * cp.p_0 - 6 * cp.p_1 + 3 * cp.p_2;
         Vector3 d = -cp.p_0 + 3 * cp.p_1 - 3 * cp.p_2 + cp.p_3;
         return b + 2 * t * c + 3 * t * t * d;
     }  
 
-    protected Vector3 CubicPolynomialSecondDerivative(float t, cubicBezierControlPoints cp){ //second derivative or acceleration of bezier curve
+    public Vector3 CubicPolynomialSecondDerivative(float t, cubicBezierControlPoints cp){ //second derivative or acceleration of bezier curve
         Vector3 c = 3 * cp.p_0 - 6 * cp.p_1 + 3 * cp.p_2;
         Vector3 d = -cp.p_0 + 3 * cp.p_1 - 3 * cp.p_2 + cp.p_3;
         return 2 * c + 6 * t * d;
     }
 
-    protected Vector3 CalculateBezierCubicCoordinates(float t, cubicBezierControlPoints cp){ //the entire b(t) mathematical function for its three periods
-        if (t < 0){
-            return -CubicPolynomial(-t, cp);
-        }
-        else if (t > 1){
-            return CubicPolynomial(1, cp) - (t - 1) * CubicPolynomialDerivative(1, cp);
-        }
-        else{
-            return CubicPolynomial(t, cp);
-        }
+    //protected Vector3 CalculateBezierCubicCoordinates(float t, cubicBezierControlPoints cp){ //the entire b(t) mathematical function for its three periods
+    //    if (t < 0){
+    //        return -CubicPolynomial(-t, cp);
+    //    }
+    //    else if (t > 1){
+    //        return CubicPolynomial(1, cp) - (t - 1) * CubicPolynomialDerivative(1, cp);
+    //    }
+    //    else{
+    //        return CubicPolynomial(t, cp);
+    //    }
+    //}
+
+    public Vector3 CalculateBezierCubicCoordinates(float t, cubicBezierControlPoints cp, float L){
+        if (t < 0) return -CalculateBezierCubicCoordinates(-t, cp, L);
+
+        if (t > 1) return CubicPolynomial(1f, cp) + (t - 1f) * L * LinearAlgebra.Normalize(CubicPolynomialDerivative(1f, cp));
+
+        return CubicPolynomial(t, cp);
     }
 
-    protected Vector3 CalculateBezierCubicDerivative(float t, cubicBezierControlPoints cp){ //the entire b'(t) mathematical function for its three periods
-        if (t < 0){
-            // d/dt [ -b(-t) ] = +b'(-t)
-            return CubicPolynomialDerivative(-t, cp);
-        }
-        else if (t > 1){
-            // d/dt [ b(1) - (t-1)·b'(1) ] = -b'(1)   (constant)
-            return -CubicPolynomialDerivative(1f, cp);
-        }
-        else{
-            return CubicPolynomialDerivative(t, cp);
-        }
+    //protected Vector3 CalculateBezierCubicDerivative(float t, cubicBezierControlPoints cp){ //the entire b'(t) mathematical function for its three periods
+    //    if (t < 0){
+    //        // d/dt [ -b(-t) ] = +b'(-t)
+    //        return CubicPolynomialDerivative(-t, cp);
+    //    }
+    //    else if (t > 1){
+    //        // d/dt [ b(1) - (t-1)·b'(1) ] = -b'(1)   (constant)
+    //        return -CubicPolynomialDerivative(1f, cp);
+    //    }
+    //    else{
+    //        return CubicPolynomialDerivative(t, cp);
+    //    }
+    //}
+
+    public Vector3 CalculateBezierCubicDerivative(float t, cubicBezierControlPoints cp){
+        if (t < 0) return CalculateBezierCubicDerivative(-t, cp);   // d/dt[-b(-t)] = b'(-t)
+
+        if (t > 1) return CubicPolynomialDerivative(1f, cp);        // direction only; it gets normalized
+
+        return CubicPolynomialDerivative(t, cp);
     }
 }

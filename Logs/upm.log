@@ -1,0 +1,4 @@
+[2026-10-06T12:06:04.863Z][INFO] Command-line: /Applications/Unity/Hub/Editor/6000.6.0f1/Unity.app/Contents/Helpers/PackageManager/Server/UnityPackageManager server -s 46658 --ipc-path /tmp/Unity-Upm-46658.sock -l 2 --log-file /Users/mikewilkinson/Documents/GitHub/P5-Project/Logs/upm.log
+[2026-10-06T12:06:04.886Z][INFO] IPC server started (IPC path=/tmp/Unity-Upm-46658.sock).
+[2026-10-06T12:06:04.886Z][INFO] Hint: To connect to this UPM instance, launch Unity with the command-line parameter -upmIpcPath Upm-46658.
+[2026-10-06T12:06:06.569Z][INFO] Received shutdown request (SIGTERM), shutting down Unity Package Manager
