@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from BaseMathFormulas
 {
-    public float r = 10f; //radius in meters
+    public float r = 10f; // radius in meters
     [SerializeField, Range(1f, 90f)] float circularArchAngle = 90f; // angle  of circular arch
     [SerializeField, Min(1)] int perspectiveCount = 8;
 
@@ -101,8 +101,8 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     }
 
     Vector3 SweepVertex(Vector3 X){
-        float t0 = DetermineParameter(X);
-        Matrix4x4 J = CalculateJacobian(t0, baseBezier);
+        float t0 = DetermineParameter(X); // determines t bezier value based on radius and angle
+        Matrix4x4 J = CalculateJacobian(t0, baseBezier); // calculates jacobian of the baseBazier
         Vector3 xb = J.GetColumn(0);
         Vector3 yb = J.GetColumn(1);
         Vector3 result = CalculateBezierCubicCoordinates(t0, baseBezier, L) + X.x * xb + X.y * yb;
@@ -112,9 +112,9 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
 
 
     public Vector3 FuseVertex(Vector3 X){
-        Vector3 sum = Vector3.zero;
-        for (int j = 0; j < perspectiveDirections.Length; j++){
-            Matrix4x4 R = LinearAlgebra.RotateXZPlane(perspectiveDirections[j]);
+        Vector3 sum = Vector3.zero; 
+        for (int j = 0; j < perspectiveDirections.Length; j++){ // taking all different bezier curves
+            Matrix4x4 R = LinearAlgebra.RotateXZPlane(perspectiveDirections[j]); // rotate all bezier curves
             Vector3 warped = SweepVertex(LinearAlgebra.MultiplyMatrixPoint(R, X));
             sum += perspectiveWeights[j] * LinearAlgebra.MultiplyMatrixPoint(R.transpose, warped);
         }

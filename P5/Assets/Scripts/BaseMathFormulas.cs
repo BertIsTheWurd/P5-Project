@@ -59,7 +59,7 @@ public class BaseMathFormulas : MonoBehaviour //Some crude mathematical non matr
     //}
 
     public Vector3 CalculateBezierCubicCoordinates(float t, cubicBezierControlPoints cp, float L){
-        if (t < 0) return -CalculateBezierCubicCoordinates(-t, cp, L);
+        if (t < 0) return -CalculateBezierCubicCoordinates(-t, cp, L); // 
 
         if (t > 1) return CubicPolynomial(1f, cp) + (t - 1f) * L * LinearAlgebra.Normalize(CubicPolynomialDerivative(1f, cp));
 
