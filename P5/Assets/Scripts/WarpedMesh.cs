@@ -44,6 +44,8 @@ public class WarpedMesh : MonoBehaviour
         // Instead of accessing the vertices here, and handing the variables as arguments. Set those variables on the materials themselves and let URP handle calling each vertices 
         // Everything that varies between vertices needs to be calculated in the shader itself
         
+        material.SetMatrix("_toWarp",  toWarp);
+        material.SetMatrix("_fromWarp", fromWarp);
         material.SetFloat("_WeightSum", warp.weightSum);
         packMatrix();
     }

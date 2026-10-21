@@ -77,22 +77,39 @@ float3 MultiplyMatrixPoint(float4x4 M, float3 p)
     return float3(results.x, results.y, results.z);
 }
 
+float3 MultiplyMatrixPoint3x4(float4x4 M, float3 p)
+{
+    //Might be wrong, maybe change later
+    float x = M[0][0] * p.x + M[1][0] * p.y + M[2][0] * p.z + M[3][0];
+    float y = M[0][1] * p.x + M[1][1] * p.y + M[2][1] * p.z + M[3][1];
+    float z = M[0][2] * p.x + M[1][2] * p.y + M[2][2] * p.z + M[3][2];
+    return float3(x,y,z);
+}
+
 float3 SweepVertex(float3 X)
 {
     return X;
 }
 
-void FuseVertex_float(float3 X, float weightSum, float4x4 perPak1, float4x4 perPak2 , out float3 Warped_X)
+float3 Fusing(perspective pers, float3 p, float weightSum)
 {
-    perspective pers = unpackMatrix(perPak1, perPak2);
     float3 sum = float3(0,0,0);
     for (int j = 0; j < 8; j++)
     {
         float4x4 R = RotateXZPlane(pers.perspectiveDirections[j]);
-        float3 warped = SweepVertex(MultiplyMatrixPoint(R, X));
+        float3 warped = SweepVertex(MultiplyMatrixPoint(R, p));
         sum += pers.perspectiveWeights[j] * MultiplyMatrixPoint(Transpose(R), warped);
     }
 
-    Warped_X = sum / weightSum;
+    return sum / weightSum;
 }
+
+void FuseVertex_float(float3 X, float weightSum, float4x4 perPak1, float4x4 perPak2, float4x4 toWarp, float4x4 fromWarp, out float3 Warped_X)
+{
+    perspective pers = unpackMatrix(perPak1, perPak2);
+    float3 p = MultiplyMatrixPoint3x4(toWarp, X);
+    Warped_X = MultiplyMatrixPoint3x4(fromWarp, Fusing(pers, p, weightSum));
+}
+
+
 
