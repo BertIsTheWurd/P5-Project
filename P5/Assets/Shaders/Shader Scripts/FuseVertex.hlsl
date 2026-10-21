@@ -1,14 +1,8 @@
-//Basic test function
 struct perspective
 {
     float3 perspectiveDirections[8];
     float perspectiveWeights[8];
 };
-
-float3 sineWave(float3 X)
-{
-    return float3(X.x, sin(length(X)), X.z);
-}
 
 //Translates 2 4x4 Matrixes into the two arrays needed
 //Can't wait to learn HLSL has a native version of doing this
@@ -69,6 +63,13 @@ float4 MultiplyMatrixVector(float4x4 M, float4 v)
     return float4(x,y,z,w);
 }
 
+//Not opposite version
+/*
+    float x = (M[0][0] * v.x) + (M[0][1] * v.y) + (M[0][2] * v.z) + (M[0][3] * v.w);
+    float y = (M[1][0] * v.x) + (M[1][1] * v.y) + (M[1][2] * v.z) + (M[1][3] * v.w);
+    float z = (M[2][0] * v.x) + (M[2][1] * v.y) + (M[2][2] * v.z) + (M[2][3] * v.w);
+    float w = (M[3][0] * v.x) + (M[3][1] * v.y) + (M[3][2] * v.z) + (M[3][3] * v.w);
+*/
 float3 MultiplyMatrixPoint(float4x4 M, float3 p)
 {
     float4 homogenous = float4(p.x, p.y, p.z, 1.0);
