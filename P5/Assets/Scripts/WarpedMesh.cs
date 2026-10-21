@@ -69,19 +69,20 @@ public class WarpedMesh : MonoBehaviour
         */
         for (int i = 0; i < combined.Length; i++)
         {
+            //j will only ever be either 0 or 4
             int j;
             if (i < 2)
             {
                 j = i * 4;
-                combined[j] = new Vector4(directions[j].x, directions[j+1].x, directions[j+2].x, directions[j+3].x);
+                combined[i] = new Vector4(directions[j].x, directions[j+1].x, directions[j+2].x, directions[j+3].x);
             }else if (i < 4)
             {
                 j = (i - 2) * 4;
-                combined[j] = new Vector4(directions[j].y, directions[j+1].y, directions[j+2].y, directions[j+3].y);
+                combined[i] = new Vector4(directions[j].y, directions[j+1].y, directions[j+2].y, directions[j+3].y);
             } else if (i < 6)
             {
                 j = (i - 4) * 4;
-                combined[j] = new Vector4(directions[j].z, directions[j+1].z, directions[j+2].z, directions[j+3].z);
+                combined[i] = new Vector4(directions[j].z, directions[j+1].z, directions[j+2].z, directions[j+3].z);
             }
             else
             {
