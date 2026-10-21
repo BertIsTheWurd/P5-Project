@@ -26,8 +26,7 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     //stuff for MakeBezierPerspectives():
     //cubicBezierControlPoints[] bezierPerspectives; // array of bezier control point struct
     Vector3[] perspectiveDirections;   // v_i
-    float[] perspectiveWeights;        // w_i
-    float weightSum;                   // sum of w_i
+    // w_i is now computed per vertex in FuseVertex, so no weight arrays are stored here
 
     void Awake()
     {
@@ -68,18 +67,11 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     void MakeBezierPerspectives(int m){
         //bezierPerspectives   = new cubicBezierControlPoints[m];
         perspectiveDirections = new Vector3[m];
-        perspectiveWeights    = new float[m];
-        weightSum = 0f;
 
         for (int i = 0; i < m; i++){
             float phiDeg = 360f * i / m;
             Quaternion yaw = Quaternion.AngleAxis(phiDeg, Vector3.up);
             perspectiveDirections[i] = yaw * new Vector3(0, 0, -1);
-
-            // w_i = (1 + v_i · (−z))², and v_i · (−z) = cos φ_i
-            float c = Mathf.Cos(phiDeg * Mathf.Deg2Rad);
-            perspectiveWeights[i] = (1f + c) * (1f + c);
-            weightSum += perspectiveWeights[i];
 
             //bezierPerspectives[i] = new cubicBezierControlPoints(
             //    yaw * baseBezier.p_0,
@@ -131,13 +123,27 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
 
 
     public Vector3 FuseVertex(Vector3 X){
+        // d = the vertex's horizontal direction from the head (warp frame, -z forward).
+        // Normalize returns zero for a vertex straight above/below the head; then every
+        // perspective gets weight 1, which is fine because the warp is ~identity there.
+        Vector3 d = LinearAlgebra.Normalize(new Vector3(X.x, 0f, X.z));
+
         Vector3 sum = Vector3.zero;
+        float weightSum = 0f;
         for (int j = 0; j < perspectiveDirections.Length; j++){
+            // w_i = (1 + v_i · d)²: the perspective facing the vertex counts most,
+            // the one facing away from it counts zero.
+            float c = LinearAlgebra.Dot(perspectiveDirections[j], d);
+            float w = (1f + c) * (1f + c);
+            if (w < 1e-6f) continue;   // skip the work for perspectives that wouldn't contribute
+
             Matrix4x4 R = LinearAlgebra.RotateXZPlane(perspectiveDirections[j]);
             Vector3 warped = SweepVertex(LinearAlgebra.MultiplyMatrixPoint(R, X));
-            sum += perspectiveWeights[j] * LinearAlgebra.MultiplyMatrixPoint(R.transpose, warped);
+            sum += w * LinearAlgebra.MultiplyMatrixPoint(R.transpose, warped);
+            weightSum += w;
         }
-        return sum / weightSum;
+        // Only possible with perspectiveCount = 1 and a vertex directly behind: fall back to one sweep.
+        return weightSum > 1e-6f ? sum / weightSum : SweepVertex(X);
     }
 
     protected float DetermineParameter(Vector3 vertex) => -vertex.z / L;   // signed: negative behind you
