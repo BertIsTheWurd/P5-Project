@@ -34,7 +34,7 @@ float3 CubicPolynomialDerivative(float t, cubicBezierControlPoints cbp)
 //Calculated the derivative of the cubic bezier curve at parameter t, which gives the tangent vector at that point
 float3 CalculateBezierCubicDerivative(float t, cubicBezierControlPoints cbp)
 {
-    if (t < 0) return CalculateBezierCubicDerivative(-t, cbp);   // d/dt[-b(-t)] = b'(-t)             
+    if (t < 0) return CubicPolynomialDerivative(-t, cbp);   // d/dt[-b(-t)] = b'(-t)             
     if (t > 1) return CubicPolynomialDerivative(1, cbp);        // direction only; it gets normalized
     return CubicPolynomialDerivative(t, cbp);                            
 }
@@ -42,7 +42,7 @@ float3 CalculateBezierCubicDerivative(float t, cubicBezierControlPoints cbp)
 //Calculates the point on the bezier curve at parameter t, extrapolating if t is outside [0,1]
 float3 CalculateBezierCubicCoordinates(float t, cubicBezierControlPoints cbp, float L)
 {
-    if (t < 0.0f) return -CalculateBezierCubicCoordinates(-t, cbp, L);
+    if (t < 0.0f) return -CubicPolynomial(-t, cbp);
     if (t > 1.0f) return CubicPolynomial(1.0f, cbp) + (t - 1.0f) * L * normalize(CalculateBezierCubicDerivative(1.0f, cbp));
     return CubicPolynomial(t, cbp);
 }
@@ -188,7 +188,7 @@ float4x4 CalculateJacobian(float t0, cubicBezierControlPoints cbp)
     return jacobian;
 }
 
-//float3 BuildVerticalCurve()
+//cubicBezierControlPoints BuildVerticalCurve()
 //{
 //    float c = cos(verticalThetaRad);
 //    float s = sin(verticalThetaRad);
@@ -198,7 +198,7 @@ float4x4 CalculateJacobian(float t0, cubicBezierControlPoints cbp)
 //    float3 p3 = float3(0, verticalRadius * (1 - c), -verticalRadius * s);
 //    float3 p2 = p3 - verticalH * float3(0, s, -c); 
 //
-//    return float3(p0, p1, p2, p3);
+//    return cubicBezierControlPoints(p0, p1, p2, p3);
 //}
 
 float3 VerticalOffset(float t0, float L, float T)
