@@ -42,6 +42,23 @@ float4x4 Transpose(float4x4 m)
     return temp;
 }
 
+float LengthSquared(float3 v)
+{
+    return v.x * v.x + v.y * v.y + v.z * v.z;
+}
+
+float4x4 Identity4x4()
+{
+    float4x4 temp =
+    {
+        1,0,0,0,
+        0,1,0,0,
+        0,0,1,0,
+        0,0,0,1
+    };
+    return temp;
+}
+
 float4x4 RotateXZPlane(float3 v)
 {
     float4x4 m =
@@ -86,6 +103,12 @@ float3 MultiplyMatrixPoint3x4(float4x4 M, float3 p)
     return float3(x,y,z);
 }
 
+float3 GetCollumn(float4x4 M, int index)
+{
+    //Another place where row/collumn could be mixed up
+    return float3 { M[0][index], M[1][index], M[2][index] };
+}
+
 float DetermineParameter(float3 vertex, float L)
 {
     return -vertex.z / L;
@@ -116,8 +139,8 @@ float3 SweepVertex(float3 X, float L)
 {
     float t0 = DetermineParameter(X, L);
     float4x4 J = CalculateJacobian(t0, baseBezier);
-    float3 xb = J.collumn1;
-    float3 yb = J.collumn2;
+    float3 xb = GetCollumn(J, 0);
+    float3 yb = GetCollumn(J, 1);
     float3 result = CalculateBezierCubicCoordinates(t0, baseBezier, L) + X.x * xb + X.y * yb;
     if(t0 > T && verticalBend)
     {
