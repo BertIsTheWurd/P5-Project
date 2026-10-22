@@ -4,6 +4,41 @@ struct perspective
     float perspectiveWeights[8];
 };
 
+//Data structure for a cubic bezier curve
+struct cubicBezierControlPoints
+{
+    float3 p0;
+    float3 p1;
+    float3 p2;
+    float3 p3;
+};
+
+//Standard cubic bezier polynomial, returns the point on the curve at parameter t
+float3 CubicPolynomial(float t, cubicBezierControlPoints cbp) 
+{
+    float3 b = -3 * cbp.p0 + 3 * cbp.p1;
+    float3 c = 3 * cbp.p0 - 6 * cbp.p1 + 3 * cbp.p2;
+    float3 d = -cbp.p0 + 3 * cbp.p1 - 3 * cbp.p2 + cbp.p3;
+    return b + 2 * t * c + 3 * t * t * d;
+}
+
+//Calculated the derivative of the cubic bezier curve at parameter t, which gives the tangent vector at that point
+float3 CalculateBezierCubicDerivative(float t, cubicBezierControlPoints cbp)
+{
+    float3 a = -3 * cbp.p0 + 3 * cbp.p1; //t
+    float3 b = 2 * t * (3 * cbp.p0 - 6 * cbp.p1 + 3 * cbp.p2); //t^2
+    float3 c = 3 * t * t * (-cbp.p0 + 3 * cbp.p1 - 3 * cbp.p2 + cbp.p3); //t^3
+    return a + b + c;
+}
+
+//Calculates the point on the bezier curve at parameter t, extrapolating if t is outside [0,1]
+float3 CalculateBezierCubicCoordinates(float t, cubicBezierControlPoints cbp, float L)
+{
+    if (t < 0.0f) return -CalculateBezierCubicCoordinates(-t, cbp, L);
+    if (t > 1.0f) return CubicPolynomial(1.0f, cbp) + (t - 1.0f) * L * normalize(CalculateBezierCubicDerivative(1.0f, cbp));
+    return CubicPolynomial(t, cbp);
+}
+
 //Translates 2 4x4 Matrixes into the two arrays needed
 //Can't wait to learn HLSL has a native version of doing this
 perspective unpackMatrix(float4x4 matrix1, float4x4 matrix2)
