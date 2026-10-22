@@ -144,6 +144,16 @@ float3 GetCollumn(float4x4 M, int index)
     return float3 { M[0][index], M[1][index], M[2][index] };
 }
 
+cubicBezierControlPoints MatrixToControlPoints(float4x4 M)
+{
+    //This too :D
+    cubicBezierControlPoints controlPoints;
+    controlPoints.p0 = float3(M[0][0], M[1][0], M[2][0]);
+    controlPoints.p1 = float3(M[0][1], M[1][1], M[2][1]);
+    controlPoints.p2 = float3(M[0][2], M[1][2], M[2][2]);
+    return controlPoints;
+}
+
 float DetermineParameter(float3 vertex, float L)
 {
     return -vertex.z / L;
@@ -170,7 +180,14 @@ float4x4 CalculateJacobian(float t0, cubicBezierControlPoints cbp)
     return jacobian;
 }
 
-float3 SweepVertex(float3 X, float L)
+float3 VerticalOffset(float t0, float L, float T)
+{
+    float u = (t0 - T) * L / LVertical;
+    float3 onCurve = CalculateBezierCubicCoordinates(u, verticalBezier, LVertical);
+    float3 straight = float3(0,0,-u * LVertical);
+}
+
+float3 SweepVertex(float3 X, float L,float T, cubicBezierControlPoints baseBezier, bool verticalBend)
 {
     float t0 = DetermineParameter(X, L);
     float4x4 J = CalculateJacobian(t0, baseBezier);
@@ -179,29 +196,30 @@ float3 SweepVertex(float3 X, float L)
     float3 result = CalculateBezierCubicCoordinates(t0, baseBezier, L) + X.x * xb + X.y * yb;
     if(t0 > T && verticalBend)
     {
-        result += VerticalOffset(t0);
+        result += VerticalOffset(t0, L, T);
     }
     return result;
 }
 
-float3 Fusing(perspective pers, float3 p, float weightSum, float L)
+float3 Fusing(perspective pers, float3 p, float weightSum, float L, float T, cubicBezierControlPoints baseBezier, bool verticalBend)
 {
     float3 sum = float3(0,0,0);
     for (int j = 0; j < 8; j++)
     {
         float4x4 R = RotateXZPlane(pers.perspectiveDirections[j]);
-        float3 warped = SweepVertex(MultiplyMatrixPoint(R, p), L);
+        float3 warped = SweepVertex(MultiplyMatrixPoint(R, p), L, T, baseBezier, verticalBend);
         sum += pers.perspectiveWeights[j] * MultiplyMatrixPoint(Transpose(R), warped);
     }
 
     return sum / weightSum;
 }
 
-void FuseVertex_float(float3 X, float weightSum, float4x4 perPak1, float4x4 perPak2, float4x4 toWarp, float4x4 fromWarp, float L, out float3 Warped_X)
+void FuseVertex_float(float3 X, float weightSum, float4x4 perPak1, float4x4 perPak2, float4x4 toWarp, float4x4 fromWarp, float L, float T, float4x4 baseBezier, bool verticalBend, out float3 Warped_X)
 {
     perspective pers = unpackMatrix(perPak1, perPak2);
+    cubicBezierControlPoints cbp = MatrixToControlPoints(baseBezier);
     float3 p = MultiplyMatrixPoint3x4(toWarp, X);
-    Warped_X = MultiplyMatrixPoint3x4(fromWarp, Fusing(pers, p, weightSum, L));
+    Warped_X = MultiplyMatrixPoint3x4(fromWarp, Fusing(pers, p, weightSum, L, T, cbp, verticalBend));
 }
 
 
