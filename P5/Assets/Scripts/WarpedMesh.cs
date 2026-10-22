@@ -57,15 +57,17 @@ public class WarpedMesh : MonoBehaviour
         Matrix4x4 matrix2 = new Matrix4x4();
         
         
-        /*
+        
         Vector3[] directions = warp.perspectiveDirections;
         float[] weights = warp.perspectiveWeights;
-        */
+        
+        /*
         float[] weights = {0.5f, 1.5f, 2.5f, 3.5f, 4.5f, 5.5f, 6.5f, 7.5f};
         Vector3[] directions = {Vector3.zero, Vector3.one,  Vector3.one*2,  Vector3.one*3, Vector3.one*4,  Vector3.one*5, Vector3.one*6, Vector3.one*7};
+        */
         
         Vector4[] combined = new Vector4[8];
-
+        
         /*
          xxxx zzzz
          xxxx zzzz

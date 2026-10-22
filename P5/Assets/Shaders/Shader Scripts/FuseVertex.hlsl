@@ -86,29 +86,64 @@ float3 MultiplyMatrixPoint3x4(float4x4 M, float3 p)
     return float3(x,y,z);
 }
 
-float3 SweepVertex(float3 X)
+float DetermineParameter(float3 vertex, float L)
 {
-    return X;
+    return -vertex.z / L;
 }
 
-float3 Fusing(perspective pers, float3 p, float weightSum)
+float4x4 CalculateJacobian(float t0, cubicBezierControlPoints cbp)
+{
+    float3 tangent = CalculateBezierCubicDerivative(t0, cbp);
+    if (LengthSquared(tangent) < 1e-10f) return Identity4x4();
+    
+    float3 zb = normalize(-tangent);
+
+    float3 right = cross(float3(0,1,0), zb);
+    if (LengthSquared(right) < 1e-10f) return Identity4x4();
+
+    float3 xb = normalize(right);
+    float3 yb = cross(zb, xb);
+
+    float4x4 jacobian =
+        {xb.x, xb.y, xb.z, 0,
+         yb.x, yb.y, yb.z, 0,
+         zb.x, zb.y, zb.z, 0,
+         0,    0,    0,    1};
+    return jacobian;
+}
+
+float3 SweepVertex(float3 X, float L)
+{
+    float t0 = DetermineParameter(X, L);
+    float4x4 J = CalculateJacobian(t0, baseBezier);
+    float3 xb = J.collumn1;
+    float3 yb = J.collumn2;
+    float3 result = CalculateBezierCubicCoordinates(t0, baseBezier, L) + X.x * xb + X.y * yb;
+    if(t0 > T && verticalBend)
+    {
+        result += VerticalOffset(t0);
+    }
+    return result;
+}
+
+float3 Fusing(perspective pers, float3 p, float weightSum, float L)
 {
     float3 sum = float3(0,0,0);
     for (int j = 0; j < 8; j++)
     {
         float4x4 R = RotateXZPlane(pers.perspectiveDirections[j]);
-        float3 warped = SweepVertex(MultiplyMatrixPoint(R, p));
+        float3 warped = SweepVertex(MultiplyMatrixPoint(R, p), L);
         sum += pers.perspectiveWeights[j] * MultiplyMatrixPoint(Transpose(R), warped);
     }
 
     return sum / weightSum;
 }
 
-void FuseVertex_float(float3 X, float weightSum, float4x4 perPak1, float4x4 perPak2, float4x4 toWarp, float4x4 fromWarp, out float3 Warped_X)
+void FuseVertex_float(float3 X, float weightSum, float4x4 perPak1, float4x4 perPak2, float4x4 toWarp, float4x4 fromWarp, float L, out float3 Warped_X)
 {
     perspective pers = unpackMatrix(perPak1, perPak2);
     float3 p = MultiplyMatrixPoint3x4(toWarp, X);
-    Warped_X = MultiplyMatrixPoint3x4(fromWarp, Fusing(pers, p, weightSum));
+    Warped_X = MultiplyMatrixPoint3x4(fromWarp, Fusing(pers, p, weightSum, L));
 }
 
 
