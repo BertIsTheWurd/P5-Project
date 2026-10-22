@@ -34,17 +34,18 @@ float3 CubicPolynomialDerivative(float t, cubicBezierControlPoints cbp)
 //Calculated the derivative of the cubic bezier curve at parameter t, which gives the tangent vector at that point
 float3 CalculateBezierCubicDerivative(float t, cubicBezierControlPoints cbp)
 {
-    if (t < 0) return CubicPolynomialDerivative(-t, cbp);   // d/dt[-b(-t)] = b'(-t)             
-    if (t > 1) return CubicPolynomialDerivative(1, cbp);        // direction only; it gets normalized
+    if (t < 0) t = -t;                                   // d/dt[-b(-t)] = b'(-t)            
+    if (t > 1) return CubicPolynomialDerivative(1, cbp); // direction only; it gets normalized
     return CubicPolynomialDerivative(t, cbp);                            
 }
 
 //Calculates the point on the bezier curve at parameter t, extrapolating if t is outside [0,1]
 float3 CalculateBezierCubicCoordinates(float t, cubicBezierControlPoints cbp, float L)
 {
-    if (t < 0.0f) return -CubicPolynomial(-t, cbp);
-    if (t > 1.0f) return CubicPolynomial(1.0f, cbp) + (t - 1.0f) * L * normalize(CalculateBezierCubicDerivative(1.0f, cbp));
-    return CubicPolynomial(t, cbp);
+    float s = 1.0f;
+    if (t < 0.0f) { s = -1.0f; t = -t; }   // -b(-t)
+    if (t > 1.0f) return s * (CubicPolynomial(1.0f, cbp) + (t - 1.0f) * L * normalize(CalculateBezierCubicDerivative(1.0f, cbp)));
+    return s * CubicPolynomial(t, cbp);
 }
 
 //Translates 2 4x4 Matrixes into the two arrays needed
