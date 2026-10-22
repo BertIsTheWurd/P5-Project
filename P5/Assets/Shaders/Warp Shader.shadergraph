@@ -42,6 +42,12 @@
     "m_CategoryData": [
         {
             "m_Id": "d406f6945a7c45b18928bdaffa8d16fa"
+        },
+        {
+            "m_Id": "5476311b475b4d419272b6c30b532d62"
+        },
+        {
+            "m_Id": "e2f763f1da0f455389f82658eeaf8815"
         }
     ],
     "m_Nodes": [
@@ -1423,6 +1429,30 @@
     },
     "m_Labels": [],
     "m_Space": 0
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.CategoryData",
+    "m_ObjectId": "5476311b475b4d419272b6c30b532d62",
+    "m_Name": "Exposed",
+    "m_ChildObjectList": [
+        {
+            "m_Id": "cb2b3536130e4ab1b4d423aed58e77d5"
+        },
+        {
+            "m_Id": "6330c29e9a904a3b99f4ee95111dd0f6"
+        },
+        {
+            "m_Id": "b59bba7bb3424289a271ae7bba2f8d1f"
+        },
+        {
+            "m_Id": "a143114c080c4beda713cdfead76737b"
+        },
+        {
+            "m_Id": "b99822b1c6e54014900f93b4f0938638"
+        }
+    ]
 }
 
 {
@@ -3330,41 +3360,7 @@
     "m_Type": "UnityEditor.ShaderGraph.CategoryData",
     "m_ObjectId": "d406f6945a7c45b18928bdaffa8d16fa",
     "m_Name": "",
-    "m_ChildObjectList": [
-        {
-            "m_Id": "8045f6e5e91c4967955fc7aaf1fbe9ff"
-        },
-        {
-            "m_Id": "b015e4e2125d4b9eb48d37af5e636a02"
-        },
-        {
-            "m_Id": "cb2b3536130e4ab1b4d423aed58e77d5"
-        },
-        {
-            "m_Id": "fae59a8d75db445ea2736c264299a979"
-        },
-        {
-            "m_Id": "3ceeded891534993ba011df71ccfbe4c"
-        },
-        {
-            "m_Id": "6330c29e9a904a3b99f4ee95111dd0f6"
-        },
-        {
-            "m_Id": "b59bba7bb3424289a271ae7bba2f8d1f"
-        },
-        {
-            "m_Id": "9710afac03ae40afa6c84c0c433c67a4"
-        },
-        {
-            "m_Id": "a143114c080c4beda713cdfead76737b"
-        },
-        {
-            "m_Id": "b99822b1c6e54014900f93b4f0938638"
-        },
-        {
-            "m_Id": "5a889fb77dae4a9aa61116b2da56f2eb"
-        }
-    ]
+    "m_ChildObjectList": []
 }
 
 {
@@ -3589,6 +3585,33 @@
     "m_DefaultValue": 0.0,
     "m_Labels": [],
     "m_LiteralMode": false
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.CategoryData",
+    "m_ObjectId": "e2f763f1da0f455389f82658eeaf8815",
+    "m_Name": "Not Exposed",
+    "m_ChildObjectList": [
+        {
+            "m_Id": "8045f6e5e91c4967955fc7aaf1fbe9ff"
+        },
+        {
+            "m_Id": "b015e4e2125d4b9eb48d37af5e636a02"
+        },
+        {
+            "m_Id": "fae59a8d75db445ea2736c264299a979"
+        },
+        {
+            "m_Id": "3ceeded891534993ba011df71ccfbe4c"
+        },
+        {
+            "m_Id": "9710afac03ae40afa6c84c0c433c67a4"
+        },
+        {
+            "m_Id": "5a889fb77dae4a9aa61116b2da56f2eb"
+        }
+    ]
 }
 
 {

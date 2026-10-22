@@ -19,6 +19,15 @@ public class WarpedMesh : MonoBehaviour
         workingMesh = Instantiate(mf.sharedMesh);
         mf.mesh = workingMesh;
         outputVertices = new Vector3[sourceVertices.Length];
+        SendToMaterial();
+    }
+
+    void SendToMaterial()
+    {
+        material.SetFloat("_L", warp.L);
+        material.SetFloat("_T", warp.T);
+        material.SetFloat("_VerticalBend", warp.verticalBend ? 0f : 1f);
+        material.SetFloat("_LVertical", warp.LVertical);
     }
 
     void LateUpdate(){
@@ -44,9 +53,14 @@ public class WarpedMesh : MonoBehaviour
         // Instead of accessing the vertices here, and handing the variables as arguments. Set those variables on the materials themselves and let URP handle calling each vertices 
         // Everything that varies between vertices needs to be calculated in the shader itself
         
-        material.SetMatrix("_toWarp",  toWarp);
-        material.SetMatrix("_fromWarp", fromWarp);
+        
         material.SetFloat("_WeightSum", warp.weightSum);
+        
+        //Apparently needs to access the shader directly with Matrice's
+        //material.SetMatrix("_toWarp",  toWarp);
+        //material.SetMatrix("_fromWarp", fromWarp);
+        Shader.SetGlobalMatrix("_toWarp", toWarp);
+        Shader.SetGlobalMatrix("_fromWarp", fromWarp);
         packMatrix();
     }
 
@@ -119,7 +133,11 @@ public class WarpedMesh : MonoBehaviour
         Debug.Log(matrix1);
         Debug.Log(matrix2);*/
         
-        material.SetMatrix("_PerPak1", matrix1);
-        material.SetMatrix("_PerPak2", matrix2);
+        
+        //Apparently needs to access the shader directly with Matrice's
+        //material.SetMatrix("_PerPak1", matrix1);
+        //material.SetMatrix("_PerPak2", matrix2);
+        Shader.SetGlobalMatrix("_PerPak1", matrix1);
+        Shader.SetGlobalMatrix("_PerPak2", matrix2);
     }
 }
