@@ -35,7 +35,7 @@ float3 CubicPolynomialDerivative(float t, cubicBezierControlPoints cbp)
 float3 CalculateBezierCubicDerivative(float t, cubicBezierControlPoints cbp)
 {
     if (t < 0) return CalculateBezierCubicDerivative(-t, cbp);   // d/dt[-b(-t)] = b'(-t)             
-    if (t > 1) return CubicPolynomialDerivative(1f, cbp);        // direction only; it gets normalized
+    if (t > 1) return CubicPolynomialDerivative(1, cbp);        // direction only; it gets normalized
     return CubicPolynomialDerivative(t, cbp);                            
 }
 
@@ -188,11 +188,25 @@ float4x4 CalculateJacobian(float t0, cubicBezierControlPoints cbp)
     return jacobian;
 }
 
+//float3 BuildVerticalCurve()
+//{
+//    float c = cos(verticalThetaRad);
+//    float s = sin(verticalThetaRad);
+//
+//    float3 p0 = float3(0,0,0);
+//    float3 p1 = verticalH * float3(0, 0, -1);
+//    float3 p3 = float3(0, verticalRadius * (1 - c), -verticalRadius * s);
+//    float3 p2 = p3 - verticalH * float3(0, s, -c); 
+//
+//    return float3(p0, p1, p2, p3);
+//}
+
 float3 VerticalOffset(float t0, float L, float T)
 {
     float u = (t0 - T) * L / LVertical;
     float3 onCurve = CalculateBezierCubicCoordinates(u, verticalBezier, LVertical);
     float3 straight = float3(0,0,-u * LVertical);
+    return onCurve - straight;
 }
 
 float3 SweepVertex(float3 X, float L,float T, cubicBezierControlPoints baseBezier, bool verticalBend)
