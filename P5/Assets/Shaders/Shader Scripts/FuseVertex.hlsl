@@ -16,6 +16,15 @@ struct cubicBezierControlPoints
 //Standard cubic bezier polynomial, returns the point on the curve at parameter t
 float3 CubicPolynomial(float t, cubicBezierControlPoints cbp) 
 {
+    float3 a = t * (-3 * cbp.p0 + 3 * cbp.p1); //t
+    float3 b = t * t * (3 * cbp.p0 - 6 * cbp.p1 + 3 * cbp.p2); //t^2
+    float3 c = t * t * t * (-cbp.p0 + 3 * cbp.p1 - 3 * cbp.p2 + cbp.p3); //t^3
+    return cbp.p0 + a + b + c;
+}
+
+//Standard cubic bezier polynomial in analytical form with one derivative 
+float3 CubicPolynomialDerivative(float t, cubicBezierControlPoints cbp) 
+{
     float3 b = -3 * cbp.p0 + 3 * cbp.p1;
     float3 c = 3 * cbp.p0 - 6 * cbp.p1 + 3 * cbp.p2;
     float3 d = -cbp.p0 + 3 * cbp.p1 - 3 * cbp.p2 + cbp.p3;
@@ -25,10 +34,9 @@ float3 CubicPolynomial(float t, cubicBezierControlPoints cbp)
 //Calculated the derivative of the cubic bezier curve at parameter t, which gives the tangent vector at that point
 float3 CalculateBezierCubicDerivative(float t, cubicBezierControlPoints cbp)
 {
-    float3 a = -3 * cbp.p0 + 3 * cbp.p1; //t
-    float3 b = 2 * t * (3 * cbp.p0 - 6 * cbp.p1 + 3 * cbp.p2); //t^2
-    float3 c = 3 * t * t * (-cbp.p0 + 3 * cbp.p1 - 3 * cbp.p2 + cbp.p3); //t^3
-    return a + b + c;
+    if (t < 0) return CalculateBezierCubicDerivative(-t, cbp);   // d/dt[-b(-t)] = b'(-t)             
+    if (t > 1) return CubicPolynomialDerivative(1f, cbp);        // direction only; it gets normalized
+    return CubicPolynomialDerivative(t, cbp);                            
 }
 
 //Calculates the point on the bezier curve at parameter t, extrapolating if t is outside [0,1]
