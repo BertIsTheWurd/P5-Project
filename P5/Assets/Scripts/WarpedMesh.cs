@@ -6,6 +6,8 @@ public class WarpedMesh : MonoBehaviour
     public Camera cam;
 
     Material material;
+    MaterialPropertyBlock matBlock;
+    Renderer renderer;
     Mesh workingMesh;
     Vector3[] sourceVertices;   // the originals, never modified
     Vector3[] outputVertices;   // reused buffer
@@ -14,6 +16,8 @@ public class WarpedMesh : MonoBehaviour
 
     void Start(){
         material = GetComponent<MeshRenderer>().material;
+        renderer = GetComponent<Renderer>();
+        matBlock = new MaterialPropertyBlock();
         MeshFilter mf = GetComponent<MeshFilter>();
         sourceVertices = mf.sharedMesh.vertices;
         workingMesh = Instantiate(mf.sharedMesh);
@@ -26,7 +30,7 @@ public class WarpedMesh : MonoBehaviour
     {
         material.SetFloat("_L", warp.L);
         material.SetFloat("_T", warp.T);
-        material.SetFloat("_VerticalBend", warp.verticalBend ? 0f : 1f);
+        material.SetFloat("_VerticalBend", warp.verticalBend ? 1f : 0f);
         material.SetFloat("_LVertical", warp.LVertical);
     }
 
@@ -53,14 +57,18 @@ public class WarpedMesh : MonoBehaviour
         // Instead of accessing the vertices here, and handing the variables as arguments. Set those variables on the materials themselves and let URP handle calling each vertices 
         // Everything that varies between vertices needs to be calculated in the shader itself
         
-        
-        material.SetFloat("_WeightSum", warp.weightSum);
-        
         //Apparently needs to access the shader directly with Matrice's
         //material.SetMatrix("_toWarp",  toWarp);
         //material.SetMatrix("_fromWarp", fromWarp);
-        Shader.SetGlobalMatrix("_toWarp", toWarp);
-        Shader.SetGlobalMatrix("_fromWarp", fromWarp);
+        //Shader.SetGlobalMatrix("_toWarp", toWarp);
+        //Shader.SetGlobalMatrix("_fromWarp", fromWarp);
+        
+        material.SetFloat("_WeightSum", warp.weightSum);
+        
+        renderer.GetPropertyBlock(matBlock);
+        matBlock.SetMatrix("_toWarp", toWarp);
+        matBlock.SetMatrix("_fromWarp", fromWarp);
+        renderer.SetPropertyBlock(matBlock);
         packMatrix();
     }
 
