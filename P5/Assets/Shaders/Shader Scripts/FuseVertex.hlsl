@@ -1,3 +1,9 @@
+#ifndef FUSE_VERTEX_INCLUDED
+#define FUSE_VERTEX_INCLUDED
+
+float4x4 _toWarp;
+float4x4 _fromWarp;
+
 struct perspective
 {
     float3 perspectiveDirections[8];
@@ -238,15 +244,31 @@ float3 Fusing(perspective pers, float3 p, float weightSum, float L, float T, cub
     return sum / weightSum;
 }
 
-void FuseVertex_float(float3 X, float weightSum, float4x4 perPak1, float4x4 perPak2, float4x4 toWarp, float4x4 fromWarp,
+void FuseVertex_float(float3 X, float weightSum, float4x4 perPak1, float4x4 perPak2,
     float L, float T, float4x4 baseBezier, bool verticalBend, float LVertical, float4x4 mVerticalBezier, out float3 Warped_X)
 {
+    //Debug Lines
+    /*
+    _toWarp = float4x4 (1,0,0,0,
+                        0,1,0,0,
+                         0,0,1,0,
+                          0,0,0,1);
+    _fromWarp = float4x4 (1,0,0,0,
+                        0,1,0,0,
+                         0,0,1,0,
+                          0,0,0,1); 
+    */
+    
+    
+    
     perspective pers = unpackMatrix(perPak1, perPak2);
     cubicBezierControlPoints cbp = MatrixToControlPoints(baseBezier);
     cubicBezierControlPoints verticalBezier = MatrixToControlPoints(mVerticalBezier);
-    float3 p = MultiplyMatrixPoint3x4(toWarp, X);
-    Warped_X = MultiplyMatrixPoint3x4(fromWarp, Fusing(pers, p, weightSum, L, T, cbp, verticalBend, LVertical, verticalBezier));
+    float3 p = MultiplyMatrixPoint3x4(_toWarp, X);
+    Warped_X = MultiplyMatrixPoint3x4(_fromWarp, Fusing(pers, p, weightSum, L, T, cbp, verticalBend, LVertical, verticalBezier));
 }
+
+#endif
 
 
 

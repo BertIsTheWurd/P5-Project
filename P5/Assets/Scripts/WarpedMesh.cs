@@ -2,6 +2,9 @@ using UnityEngine;
 
 public class WarpedMesh : MonoBehaviour
 {
+    //Get this to work to also display in edit mode
+    //[ExecuteAlways]
+    
     public WarpCalculator warp;   // drag the player object in
     public Camera cam;
 
@@ -12,6 +15,8 @@ public class WarpedMesh : MonoBehaviour
     Vector3[] sourceVertices;   // the originals, never modified
     Vector3[] outputVertices;   // reused buffer
     
+    static int toWarpId =  Shader.PropertyToID("_toWarp");
+    static int fromWarpId =  Shader.PropertyToID("_fromWarp");
     
 
     void Start(){
@@ -63,12 +68,16 @@ public class WarpedMesh : MonoBehaviour
         //Shader.SetGlobalMatrix("_toWarp", toWarp);
         //Shader.SetGlobalMatrix("_fromWarp", fromWarp);
         
+        //renderer.GetPropertyBlock(matBlock);
+        //matBlock.SetMatrix("_toWarp", toWarp);
+        //matBlock.SetMatrix("_fromWarp", fromWarp);
+        //renderer.SetPropertyBlock(matBlock);
+        
         material.SetFloat("_WeightSum", warp.weightSum);
         
-        renderer.GetPropertyBlock(matBlock);
-        matBlock.SetMatrix("_toWarp", toWarp);
-        matBlock.SetMatrix("_fromWarp", fromWarp);
-        renderer.SetPropertyBlock(matBlock);
+        Shader.SetGlobalMatrix(toWarpId, toWarp);
+        Shader.SetGlobalMatrix(fromWarpId, fromWarp);
+        
         packMatrix();
     }
 
