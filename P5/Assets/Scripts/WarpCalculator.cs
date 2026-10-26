@@ -22,6 +22,10 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     private float h; // h is the length of both control point handles
     public float L => thetaRad * r;
     public cubicBezierControlPoints baseBezier; // the bezier all others are defined by
+
+    public Camera cam;
+    public Matrix4x4 levelToWorld; // the camera's level plane in world space
+
     
     //stuff for MakeBezierPerspectives():
     //cubicBezierControlPoints[] bezierPerspectives; // array of bezier control point struct
@@ -30,6 +34,7 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     public float weightSum;                   // sum of w_i
 
     void Awake(){
+        if (cam == null) cam = Camera.main; // falls back to the camera tagged "MainCamera"
         // h is the length of both control point handles
         h = 4f/3f * r * Mathf.Tan(thetaRad/4f);
         BaseBezierCurve();
@@ -46,8 +51,22 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
         Shader.SetGlobalMatrix("_BaseBezier", mBaseBezier);
     } 
 
+    void Update(){
+        UpdatelevelToWorld();
+    }
+
     public Vector3 CurveEnd => new Vector3(r * (1f - Mathf.Cos(thetaRad)), 0f, -r * Mathf.Sin(thetaRad));
 
+    void UpdatelevelToWorld(){
+        Transform head = cam.transform;
+        Vector3 heading = Vector3.ProjectOnPlane(head.forward, Vector3.up);
+        if (heading.sqrMagnitude < 1e-6f) heading = Vector3.ProjectOnPlane(head.up, Vector3.up); // looking straight down
+        Quaternion level = Quaternion.LookRotation(heading, Vector3.up);
+
+        // Same construction Unity uses for worldToCameraMatrix; the (1,1,-1) scale makes -z forward
+        levelToWorld = Matrix4x4.TRS(head.position, level, new Vector3(1f, 1f, -1f));
+    }
+    
     void MakeBezierPerspectives(int m){
         //bezierPerspectives   = new cubicBezierControlPoints[m];
         perspectiveDirections = new Vector3[m];

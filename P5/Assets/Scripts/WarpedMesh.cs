@@ -6,8 +6,6 @@ public class WarpedMesh : MonoBehaviour
     //[ExecuteAlways]
     
     public WarpCalculator warp;   // drag the player object in
-    public Camera cam;
-
     Material material;
     MaterialPropertyBlock matBlock;
     Renderer renderer;
@@ -40,14 +38,7 @@ public class WarpedMesh : MonoBehaviour
     }
 
     void LateUpdate(){
-        Transform head = cam.transform;
-        Vector3 heading = Vector3.ProjectOnPlane(head.forward, Vector3.up);
-        if (heading.sqrMagnitude < 1e-6f) heading = Vector3.ProjectOnPlane(head.up, Vector3.up); // looking straight down
-        Quaternion level = Quaternion.LookRotation(heading, Vector3.up);
-
-        // Same construction Unity uses for worldToCameraMatrix; the (1,1,-1) scale makes -z forward
-        Matrix4x4 levelToWorld = Matrix4x4.TRS(head.position, level, new Vector3(1f, 1f, -1f));
-        Matrix4x4 toWarp   = levelToWorld.inverse * transform.localToWorldMatrix;
+        Matrix4x4 toWarp   = warp.levelToWorld.inverse * transform.localToWorldMatrix;
         Matrix4x4 fromWarp = toWarp.inverse;
         
         material.SetFloat("_WeightSum", warp.weightSum);
