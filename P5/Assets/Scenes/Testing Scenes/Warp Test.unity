@@ -152,7 +152,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!64 &14785362
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -280,7 +279,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!64 &42092508
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -423,7 +421,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!65 &66495127
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -470,7 +467,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: c134092ea6ff9a04493cf4dceea730df, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -502,11 +499,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 66495124}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!20 &93217652 stripped
-Camera:
-  m_CorrespondingSourceObject: {fileID: 7942602057603146702, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-  m_PrefabInstance: {fileID: 1949677147}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &207310416
 GameObject:
   m_ObjectHideFlags: 0
@@ -634,7 +626,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!1 &491942365
 GameObject:
   m_ObjectHideFlags: 0
@@ -683,7 +674,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!65 &491942368
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -730,7 +720,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: c134092ea6ff9a04493cf4dceea730df, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -810,7 +800,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!65 &588099887
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -857,7 +846,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: c134092ea6ff9a04493cf4dceea730df, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -922,7 +911,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!64 &998770660
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -1065,7 +1053,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!65 &1108123910
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1112,7 +1099,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: c134092ea6ff9a04493cf4dceea730df, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1192,7 +1179,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!65 &1219940546
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1239,7 +1225,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: c134092ea6ff9a04493cf4dceea730df, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1319,7 +1305,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!65 &1227701323
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1366,7 +1351,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: c134092ea6ff9a04493cf4dceea730df, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1446,7 +1431,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!65 &1289677833
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1493,7 +1477,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: c134092ea6ff9a04493cf4dceea730df, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1573,7 +1557,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!65 &1327373880
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1620,7 +1603,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: c134092ea6ff9a04493cf4dceea730df, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1700,7 +1683,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!65 &1402484621
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1747,7 +1729,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: c134092ea6ff9a04493cf4dceea730df, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1827,7 +1809,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!65 &1426843599
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1874,7 +1855,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: c134092ea6ff9a04493cf4dceea730df, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1954,7 +1935,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!65 &1439403017
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2001,7 +1981,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: c134092ea6ff9a04493cf4dceea730df, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2081,7 +2061,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!65 &1522154054
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2128,7 +2107,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: c134092ea6ff9a04493cf4dceea730df, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2208,7 +2187,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!65 &1592305267
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2255,7 +2233,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: c134092ea6ff9a04493cf4dceea730df, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2335,7 +2313,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!65 &1663006252
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2382,7 +2359,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: c134092ea6ff9a04493cf4dceea730df, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2480,7 +2457,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: c134092ea6ff9a04493cf4dceea730df, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2540,7 +2517,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!1 &1715171837 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6363199028930284736, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
@@ -2566,7 +2542,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1715171837}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 53aff09dee70a684ea1ca5b25b9e8f0f, type: 3}
   m_Name: 
@@ -2617,6 +2593,27 @@ MonoBehaviour:
   verticalRadius: 100
   verticalArchAngle: 45
   bendStartDistance: 30
+  cam: {fileID: 0}
+  levelToWorld:
+    e00: 0
+    e01: 0
+    e02: 0
+    e03: 0
+    e10: 0
+    e11: 0
+    e12: 0
+    e13: 0
+    e20: 0
+    e21: 0
+    e22: 0
+    e23: 0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 0
+  perspectiveDirections: []
+  perspectiveWeights: []
+  weightSum: 0
 --- !u!1 &1771617521
 GameObject:
   m_ObjectHideFlags: 0
@@ -2650,7 +2647,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!64 &1771617523
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -2834,7 +2830,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!64 &1857834938
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -3104,7 +3099,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!65 &1915240666
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3151,7 +3145,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: c134092ea6ff9a04493cf4dceea730df, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -3259,7 +3253,8 @@ PrefabInstance:
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 2370260768441063175, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
@@ -3306,7 +3301,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!64 &1971562083
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -3434,7 +3428,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!64 &2033485980
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -3562,7 +3555,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
   warp: {fileID: 1715171841}
-  cam: {fileID: 93217652}
 --- !u!64 &2035214209
 MeshCollider:
   m_ObjectHideFlags: 0
