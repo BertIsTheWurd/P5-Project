@@ -146,11 +146,10 @@ float3 MultiplyMatrixPoint(float4x4 M, float3 p)
 
 float3 MultiplyMatrixPoint3x4(float4x4 M, float3 p)
 {
-    //Might be wrong, maybe change later
-    float x = M[0][0] * p.x + M[1][0] * p.y + M[2][0] * p.z + M[3][0];
-    float y = M[0][1] * p.x + M[1][1] * p.y + M[2][1] * p.z + M[3][1];
-    float z = M[0][2] * p.x + M[1][2] * p.y + M[2][2] * p.z + M[3][2];
-    return float3(x,y,z);
+    float x = M[0][0] * p.x + M[0][1] * p.y + M[0][2] * p.z + M[0][3];
+    float y = M[1][0] * p.x + M[1][1] * p.y + M[1][2] * p.z + M[1][3];
+    float z = M[2][0] * p.x + M[2][1] * p.y + M[2][2] * p.z + M[2][3];
+    return float3(x, y, z);
 }
 
 float3 GetCollumn(float4x4 M, int index)
@@ -189,9 +188,9 @@ float4x4 CalculateJacobian(float t0, cubicBezierControlPoints cbp)
     float3 yb = cross(zb, xb);
 
     float4x4 jacobian =
-        {xb.x, xb.y, xb.z, 0,
-         yb.x, yb.y, yb.z, 0,
-         zb.x, zb.y, zb.z, 0,
+        {xb.x, yb.x, zb.x, 0,
+         xb.y, yb.y, zb.y, 0,
+         xb.z, yb.z, zb.z, 0,
          0,    0,    0,    1};
     return jacobian;
 }

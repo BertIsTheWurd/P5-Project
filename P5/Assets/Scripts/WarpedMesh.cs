@@ -49,6 +49,13 @@ public class WarpedMesh : MonoBehaviour
         Matrix4x4 levelToWorld = Matrix4x4.TRS(head.position, level, new Vector3(1f, 1f, -1f));
         Matrix4x4 toWarp   = levelToWorld.inverse * transform.localToWorldMatrix;
         Matrix4x4 fromWarp = toWarp.inverse;
+        
+        material.SetFloat("_WeightSum", warp.weightSum);
+        
+        Shader.SetGlobalMatrix(toWarpId, toWarp);
+        Shader.SetGlobalMatrix(fromWarpId, fromWarp);
+        
+        packMatrix();
 
         //Mikkels old code
         /*for (int i = 0; i < sourceVertices.Length; i++){
@@ -72,13 +79,6 @@ public class WarpedMesh : MonoBehaviour
         //matBlock.SetMatrix("_toWarp", toWarp);
         //matBlock.SetMatrix("_fromWarp", fromWarp);
         //renderer.SetPropertyBlock(matBlock);
-        
-        material.SetFloat("_WeightSum", warp.weightSum);
-        
-        Shader.SetGlobalMatrix(toWarpId, toWarp);
-        Shader.SetGlobalMatrix(fromWarpId, fromWarp);
-        
-        packMatrix();
     }
 
     //Pack arrays into matrix so unity will accept them
