@@ -43,8 +43,10 @@ public class WarpedMesh : MonoBehaviour
         
         material.SetFloat("_WeightSum", warp.weightSum);
         
-        Shader.SetGlobalMatrix(toWarpId, toWarp);
-        Shader.SetGlobalMatrix(fromWarpId, fromWarp);
+        renderer.GetPropertyBlock(matBlock);
+        matBlock.SetMatrix("_toWarp", toWarp);
+        matBlock.SetMatrix("_fromWarp", fromWarp);
+        renderer.SetPropertyBlock(matBlock);
         
         packMatrix();
 
