@@ -12,9 +12,7 @@
   <component name="ChangeListManager">
     <list default="true" id="ce723250-25f6-4121-a5ef-88138337d340" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.P5/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.P5/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Scenes/Testing Scenes/Warp Test.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Scenes/Testing Scenes/Warp Test.unity" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Scripts/PosGainCalculator.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Scripts/PosGainCalculator.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/XR/Settings/OpenXR Package Settings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/XR/Settings/OpenXR Package Settings.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Shaders/Shader Scripts/FuseVertex.hlsl" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Shaders/Shader Scripts/FuseVertex.hlsl" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -27,12 +25,71 @@
   <component name="HighlightingSettingsPerFile">
     <setting file="file://$PROJECT_DIR$/Assets/Scripts/BaseMathFormulas.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/Shaders/Shader Scripts/ExampleCScript.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/Shaders/Shader Scripts/FuseVertex.hlsl" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Library/PackageCache/com.unity.render-pipelines.universal@8457e85b8184/Editor/2D/Overrides/MeshEditor2DURP.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/d5ea965f39d74501b56f4006ef80da3421b600/6d/42a0dae2/Matrix4x4.cs" root0="FORCE_HIGHLIGHTING" />
   </component>
   <component name="McpProjectServerCommands">
     <commands />
     <urls />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0000000619642033" />
+      <entry key="S2" value="1.019596046477555" />
+      <entry key="S5" value="1.371063614298259" />
+      <entry key="S10" value="2.4191178588877564" />
+      <entry key="S30" value="7.567577180577172" />
+      <entry key="S60" value="12.832705573913257" />
+      <entry key="M2" value="17.596390051369866" />
+      <entry key="M5" value="21.63191432908473" />
+      <entry key="M10" value="23.23878345725844" />
+      <entry key="M15" value="23.807926547469936" />
+      <entry key="M30" value="24.394795044287815" />
+      <entry key="H1" value="24.69506641098484" />
+      <entry key="H2" value="24.846945468906114" />
+      <entry key="H4" value="24.92332517557237" />
+      <entry key="D1" value="24.98720031505245" />
+      <entry key="W1" value="24.998170969677812" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="2.558955796051006E-34" />
+      <entry key="MS500" value="1.9153418933357115E-7" />
+      <entry key="S2" value="0.02654677354585873" />
+      <entry key="S5" value="0.4265000756164552" />
+      <entry key="S10" value="1.5281772158877862" />
+      <entry key="S30" value="6.861120769030027" />
+      <entry key="S60" value="12.322066924127382" />
+      <entry key="M2" value="17.276205961207186" />
+      <entry key="M5" value="21.482798539112608" />
+      <entry key="M10" value="23.1601169616018" />
+      <entry key="M15" value="23.754518066217965" />
+      <entry key="M30" value="24.367595232952393" />
+      <entry key="H1" value="24.68134001206366" />
+      <entry key="H2" value="24.84005031476431" />
+      <entry key="H4" value="24.919869568010046" />
+      <entry key="D1" value="24.986623261544295" />
+      <entry key="W1" value="24.99808850601372" />
+    </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 5
@@ -53,7 +110,7 @@
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "cidr.known.project.marker": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "Merging active/saving-private-main",
+    "git-widget-placeholder": "active/VertexDependentWeights",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
@@ -64,7 +121,7 @@
 }]]></component>
   <component name="RunManager" selected="Attach to Unity Editor.Attach to Unity Editor">
     <configuration name="Start Unity" type="RunUnityExe" factoryName="Unity Executable">
-      <option name="EXE_PATH" value="C:\Program Files\Unity\Hub\Editor\6000.6.0f1\Editor\Unity.exe" />
+      <option name="EXE_PATH" value="/Applications/Unity/Hub/Editor/6000.6.0f1/Unity.app/Contents/MacOS/Unity" />
       <option name="PROGRAM_PARAMETERS" value="-projectPath &quot;C:\Git Projects\BertIsTheWurd\Unity\P5-Project\P5&quot; -debugCodeOptimization" />
       <option name="WORKING_DIRECTORY" value="C:\Git Projects\BertIsTheWurd\Unity\P5-Project\P5" />
       <option name="PASS_PARENT_ENVS" value="1" />
@@ -74,7 +131,7 @@
       <method v="2" />
     </configuration>
     <configuration name="Unit Tests (batch mode)" type="RunUnityExe" factoryName="Unity Executable">
-      <option name="EXE_PATH" value="C:\Program Files\Unity\Hub\Editor\6000.6.0f1\Editor\Unity.exe" />
+      <option name="EXE_PATH" value="/Applications/Unity/Hub/Editor/6000.6.0f1/Unity.app/Contents/MacOS/Unity" />
       <option name="PROGRAM_PARAMETERS" value="-runTests -batchmode -projectPath &quot;C:\Git Projects\BertIsTheWurd\Unity\P5-Project\P5&quot; -testResults Logs/results.xml -logFile Logs/Editor.log -testPlatform EditMode -debugCodeOptimization" />
       <option name="WORKING_DIRECTORY" value="C:\Git Projects\BertIsTheWurd\Unity\P5-Project\P5" />
       <option name="PASS_PARENT_ENVS" value="1" />
@@ -127,6 +184,7 @@
       <workItem from="1791362199917" duration="5000000" />
       <workItem from="1792141591205" duration="961000" />
       <workItem from="1792483671144" duration="6863000" />
+      <workItem from="1793093598951" duration="1191000" />
     </task>
     <servers />
   </component>

@@ -2534,7 +2534,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4cd5c82dc57253246811978e9f19451d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LocationManager
-  playerTransform: {fileID: 0}
+  playerTransform: {fileID: 1715171854}
 --- !u!114 &1715171840
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2614,6 +2614,11 @@ MonoBehaviour:
   perspectiveDirections: []
   perspectiveWeights: []
   weightSum: 0
+--- !u!4 &1715171854 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2048265996183407559, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
+  m_PrefabInstance: {fileID: 1949677147}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1771617521
 GameObject:
   m_ObjectHideFlags: 0
