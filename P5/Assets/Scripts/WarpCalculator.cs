@@ -39,8 +39,6 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
 	// so the Scene view updates live.
 	void OnEnable(){ Setup(); }
 
-	void OnValidate(){ if (isActiveAndEnabled) Setup(); }
-
     void Setup()
 	{
  		RebuildCurves();
@@ -60,6 +58,7 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     }
     void OnValidate()
     {
+		if (isActiveAndEnabled) Setup();
         // Runs when a value is changed in the inspector.
         // Lets us adjust r and arch angle live in play mode (pilot testing).
         if (Application.isPlaying)
