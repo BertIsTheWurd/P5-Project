@@ -43,6 +43,10 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
 	{
  		RebuildCurves();
         MakeBezierPerspectives(perspectiveCount);
+
+		bool warpOn = Application.isPlaying || previewWarpInEditMode;
+		Shader.SetGlobalFloat("_WarpEnabled", warpOn ? 1f : 0f);
+		Shader.SetGlobalFloat("_VerticalBend", verticalBend ? 1f : 0f);
 	}
 
     // Rebuilds everything that depends on r and the arch angle.

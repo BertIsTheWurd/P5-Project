@@ -66,13 +66,14 @@ public class WarpedMesh : MonoBehaviour
         matBlock.SetMatrix("_fromWarp", fromWarp);
         matBlock.SetFloat("_L", warp.L);
         matBlock.SetFloat("_T", warp.T);
-        matBlock.SetFloat("_VerticalBend", warp.verticalBend ? 1f : 0f);
+        Shader.SetGlobalFloat("_VerticalBend", warp.verticalBend ? 1f : 0f);
         matBlock.SetFloat("_LVertical", warp.LVertical);
         matBlock.SetFloat("_WeightSum", warp.weightSum);
 		bool warpOn = Application.isPlaying || warp.previewWarpInEditMode;
-   		Shader.SetGlobalFloat("_WarpEnabled", warpOn ? 1f : 0f);
+   		Shader.SetGlobalFloat("_VerticalBendOn", warp.verticalBend ? 1f : 0f);
         renderer.SetPropertyBlock(matBlock);
         
+
         packMatrix();
 	
 
