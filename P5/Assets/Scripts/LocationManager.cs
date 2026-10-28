@@ -1,39 +1,49 @@
-using System.ComponentModel;
 using UnityEngine;
-using UnityEngine.Serialization;
 
+[DefaultExecutionOrder(-100)] // update positions before any other script reads them
 public class LocationManager : MonoBehaviour
 {
     [Header("Stuff you can change :)")]
-    [Tooltip("Stored as length and width, not radius. Player can only move half before hitting edge of playspace")]
-    public static Vector2 playSpace = new Vector2(3.5f, 3.5f); //hardcoded dimensions of playspace
+    [Tooltip("Length and width of the physical playspace in metres (not radius). " +
+             "Player can only move half of this from the centre before hitting the edge.")]
+    [SerializeField] Vector2 playSpaceSize = new Vector2(3.5f, 3.5f);
     public Transform playerTransform;
 
-    [Header("Read only >:(")] 
-    public static Vector3 IRLPos;
-    public static Vector3 virtualPos;
-    public static Vector3 IRLRot, virtualRot;
-    public static Vector3 combinedPos, combinedRot;
+    // Static so other scripts can keep using LocationManager.playSpace.
+    // Set from the Inspector value above in Awake.
+    public static Vector2 playSpace = new Vector2(3.5f, 3.5f);
+
+    [Header("Read only >:(")]
+    public static Vector3 IRLPos;                 // real position in the room (metres, relative to rig origin)
+    public static Vector3 IRLRot;                 // real rotation in the room (euler, relative to rig)
+    public static Vector3 virtualPos, virtualRot; // rig position/rotation in the virtual world
+    public static Vector3 combinedPos, combinedRot; // player's actual position/rotation in the virtual world
 
     private Transform cameraTransform;
-    
-    public void Start()
+
+    void Awake()
     {
-        cameraTransform = transform.Find("Camera Offset/Main Camera");
+        playSpace = playSpaceSize;
         playerTransform = transform;
+        cameraTransform = transform.Find("Camera Offset/Main Camera");
     }
-    
-    public void Update()
+
+    void OnValidate() => playSpace = playSpaceSize; // live-update when changed in the Inspector
+
+    void Update()
     {
-        IRLPos = cameraTransform.localPosition; //takes position of the real position of the camera in meters. One Unity "unit" is 1 meter.
-        IRLRot = cameraTransform.localRotation.eulerAngles; //same but for angles
-        
-        virtualPos = playerTransform.position; //position of playspace in virtual space
-        virtualRot = playerTransform.rotation.eulerAngles; //same but for angles
-        
-        combinedPos = IRLPos + virtualPos; //Players exact location in virtual space
-        combinedRot = IRLRot + virtualRot; //Players exact rotation in virtual space
+        // Real-world values: camera relative to the rig itself (not to Camera Offset),
+        // so they stay correct no matter how the rig is moved or rotated.
+        IRLPos = playerTransform.InverseTransformPoint(cameraTransform.position);
+        IRLRot = (Quaternion.Inverse(playerTransform.rotation) * cameraTransform.rotation).eulerAngles;
+
+        // Where the rig (playspace) sits in the virtual world
+        virtualPos = playerTransform.position;
+        virtualRot = playerTransform.rotation.eulerAngles;
+
+        // Player's exact pose in the virtual world. Unity already combines rig + real offset
+        // correctly (including rotation), so read it straight from the camera.
+        combinedPos = cameraTransform.position;
+        combinedRot = cameraTransform.eulerAngles;
     }
 }
-
-
