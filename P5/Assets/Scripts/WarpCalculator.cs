@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[ExecuteAlways]
 public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from BaseMathFormulas
 {
     public float r = 10f; //radius in meters
@@ -25,6 +26,7 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
 
     public Camera cam;
     public Matrix4x4 levelToWorld; // the camera's level plane in world space
+    public bool previewWarpInEditMode = true; //Show the warp in Scene view while editing
 
     
     //stuff for MakeBezierPerspectives():
@@ -33,13 +35,21 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     public float[] perspectiveWeights;        // w_i
     public float weightSum;                   // sum of w_i
 
-    void Awake(){
+	// Runs in the editor when you change a value in the Inspector (e.g. radius),
+	// so the Scene view updates live.
+	void OnEnable(){ Setup(); }
+
+	void OnValidate(){ if (isActiveAndEnabled) Setup(); }
+
+    void Setup()
+	{
         if (cam == null) cam = Camera.main; // falls back to the camera tagged "MainCamera"
         // h is the length of both control point handles
         h = 4f/3f * r * Mathf.Tan(thetaRad/4f);
         BaseBezierCurve();
         MakeBezierPerspectives(perspectiveCount);
         BuildVerticalCurve();
+		if (cam != null) UpdatelevelToWorld();
     }
 
     void BaseBezierCurve(){
@@ -51,7 +61,10 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
         Shader.SetGlobalMatrix("_BaseBezier", mBaseBezier);
     } 
 
-    void Update(){
+    void Update()
+	{
+		if (cam == null) cam = Camera.main;
+    	if (cam == null) return;   // no camera yet: do nothing instead of crashing
         UpdatelevelToWorld();
     }
 
