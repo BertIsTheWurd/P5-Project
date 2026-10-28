@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[ExecuteAlways]
 public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from BaseMathFormulas
 {
     public float r = 10f; //radius in meters
@@ -25,6 +26,7 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
 
     public Camera cam;
     public Matrix4x4 levelToWorld; // the camera's level plane in world space
+    public bool previewWarpInEditMode = true; //Show the warp in Scene view while editing
 
     
     //stuff for MakeBezierPerspectives():
@@ -32,12 +34,16 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     [Header("Do not change!")] public Vector3[] perspectiveDirections;   // v_i
     public float[] perspectiveWeights;        // w_i
     public float weightSum;                   // sum of w_i
-    
-    void Awake()
-    {
-        RebuildCurves();
+
+	// Runs in the editor when you change a value in the Inspector (e.g. radius),
+	// so the Scene view updates live.
+	void OnEnable(){ Setup(); }
+
+    void Setup()
+	{
+ 		RebuildCurves();
         MakeBezierPerspectives(perspectiveCount);
-    }
+	}
 
     // Rebuilds everything that depends on r and the arch angle.
     // Needed because h and baseBezier are cached values, not computed properties.
@@ -48,9 +54,11 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
         h = 4f/3f * r * Mathf.Tan(thetaRad/4f);
         BaseBezierCurve();
         BuildVerticalCurve();
+		if (cam != null) UpdatelevelToWorld();
     }
     void OnValidate()
     {
+		if (isActiveAndEnabled) Setup();
         // Runs when a value is changed in the inspector.
         // Lets us adjust r and arch angle live in play mode (pilot testing).
         if (Application.isPlaying)
@@ -70,7 +78,10 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
         Shader.SetGlobalMatrix("_BaseBezier", mBaseBezier);
     } 
 
-    void Update(){
+    void Update()
+	{
+		if (cam == null) cam = Camera.main;
+    	if (cam == null) return;   // no camera yet: do nothing instead of crashing
         UpdatelevelToWorld();
     }
 
