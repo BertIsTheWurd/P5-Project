@@ -2219,6 +2219,9 @@ GameObject:
   - component: {fileID: 7480739967739183983}
   - component: {fileID: 7021140955266755081}
   - component: {fileID: 1799394376380684915}
+  - component: {fileID: 2707013070861903875}
+  - component: {fileID: 8877820364962276800}
+  - component: {fileID: 4314470584865567513}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -2366,7 +2369,7 @@ MonoBehaviour:
   m_Mediator: {fileID: 4981760812872326838}
   m_TransformationPriority: 0
   m_TurnAmount: 45
-  m_DebounceTime: 0.5
+  m_DebounceTime: 0.25
   m_EnableTurnLeftRight: 1
   m_EnableTurnAround: 1
   m_DelayTime: 0
@@ -2416,6 +2419,98 @@ MonoBehaviour:
   turnSpeed: 90
   mouseSensitivity: 0.1
   cameraTransform: {fileID: 8357972527774409956}
+--- !u!114 &2707013070861903875
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6363199028930284736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cd5c82dc57253246811978e9f19451d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LocationManager
+  playerTransform: {fileID: 0}
+--- !u!114 &8877820364962276800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6363199028930284736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d55eacc8e7aa2b44095e994ee4a9d731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WarpCalculator
+  r: 10
+  circularArchAngle: 45
+  perspectiveCount: 8
+  verticalBend: 1
+  verticalRadius: 100
+  verticalArchAngle: 45
+  bendStartDistance: 30
+  cam: {fileID: 0}
+  levelToWorld:
+    e00: 0
+    e01: 0
+    e02: 0
+    e03: 0
+    e10: 0
+    e11: 0
+    e12: 0
+    e13: 0
+    e20: 0
+    e21: 0
+    e22: 0
+    e23: 0
+    e30: 0
+    e31: 0
+    e32: 0
+    e33: 0
+  perspectiveDirections: []
+  perspectiveWeights: []
+  weightSum: 0
+--- !u!114 &4314470584865567513
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6363199028930284736}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53aff09dee70a684ea1ca5b25b9e8f0f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PosGainCalculator
+  rotationGain: 0
+  translationGain: 1
+  curvatureGain: 0
+  steeringTarget: 0
+  playSpaceCenterLocal: {x: 0, y: 0, z: 0}
+  orbitRadius: 1
+  orbitLookAheadDeg: 60
+  minRotGain: -0.2
+  maxRotGain: 0.49
+  rotationGainCapDegPerSec: 30
+  rotationThreshold: 1.5
+  translationMode: 0
+  constantTranslationGain: 3
+  minTranslationGain: 0.86
+  maxTranslationGain: 1.26
+  curvatureRadius: 7.5
+  curvatureGainCapDegPerSec: 15
+  onlyAlongWarpBend: 1
+  warpBendSign: 1
+  movementThreshold: 0.2
+  distanceThresholdForDampening: 1.25
+  bearingThresholdForDampening: 45
+  smoothingFactor: 0.125
+  translationGainShift: {x: 0, y: 0, z: 0}
+  rotationGainDeg: 0
+  curvatureGainDeg: 0
+  injectedRotationDeg: 0
 --- !u!1 &6759913613734621951
 GameObject:
   m_ObjectHideFlags: 0

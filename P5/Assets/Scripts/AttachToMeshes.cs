@@ -19,7 +19,7 @@ public class AttachToMeshes : MonoBehaviour
             {
 				WarpedMesh newWarp = targetObject.AddComponent<WarpedMesh> ();
 
-				newWarp.cam =mainCam;
+				//newWarp.cam =mainCam;
 				newWarp.warp = warpCalc;
             }
         }
