@@ -1,8 +1,8 @@
 using UnityEngine;
 
-// Single owner of all rig (XR Origin) movement: warp path correction + optional
-// rotation / translation / curvature gains. Every method adds to ONE rig shift and
-// ONE rig rotation that are applied once per frame, so they can't overwrite each other.
+// Gain-based RDW and single owner of all rig (XR Origin) movement: optional
+// rotation / translation / curvature gains. It does not read or drive the warp.
+// Every method adds to ONE rig shift and ONE rig rotation that are applied once per frame, so they can't overwrite each other.
 //
 // Runs before WarpedMesh (default order 0), so the warp is always built from this
 // frame's final rig pose. Without this, Unity may warp first and move the rig after,
@@ -14,8 +14,6 @@ public class PosGainCalculator : MonoBehaviour
     public enum TranslationGainMode { Constant, Adaptive }
 
     [Header("Methods (toggle individually)")]
-    [Tooltip("The original warp-based correction: physical step length is re-applied along the direction to the warp curve's end b(1).")]
-    public bool warpPathCorrection = true;
     public bool rotationGain = false;
     public bool translationGain = false;
     public bool curvatureGain = false;
@@ -44,9 +42,9 @@ public class PosGainCalculator : MonoBehaviour
     [Header("Curvature gain (while walking)")]
     public float curvatureRadius = 7.5f;
     public float curvatureGainCapDegPerSec = 15f;
-    [Tooltip("Only add curvature when the steering target is on the side the warp already bends toward, so curvature never cancels the warp.")]
+    [Tooltip("Only add curvature when the steering target is on the side the warp already bends toward.")]
     public bool onlyAlongWarpBend = true;
-    [Tooltip("+1 if the warp bends the path to the user's right (current WarpCalculator), -1 if left.")]
+    [Tooltip("+1 if the warp bends the virtual path to the user's right (current WarpCalculator), -1 if left.")]
     public int warpBendSign = 1;
 
     [Header("Shared")]
@@ -56,14 +54,12 @@ public class PosGainCalculator : MonoBehaviour
     [Range(0f, 1f)] public float smoothingFactor = 0.125f;
 
     [Header("Read only: this frame's injections, for logging")]
-    public Vector3 warpCorrectionShift;   // rig shift from warp path correction
     public Vector3 translationGainShift;  // rig shift from translation gain
     public float rotationGainDeg;         // candidate from rotation gain
     public float curvatureGainDeg;        // candidate from curvature gain
     public float injectedRotationDeg;     // signed rotation actually applied to the rig
 
     Transform rig, cam;
-    WarpCalculator warp;
     Vector3 prevHeadPos, prevHeading;
     float smoothedRotation;
     bool initialized;
@@ -71,7 +67,6 @@ public class PosGainCalculator : MonoBehaviour
     void Start()
     {
         rig = transform;
-        warp = GetComponent<WarpCalculator>();
         cam = transform.Find("Camera Offset/Main Camera");
     }
 
@@ -100,15 +95,9 @@ public class PosGainCalculator : MonoBehaviour
         float steerDir = Mathf.Sign(SignedAngleY(heading, toTarget)); // +1 = target is to the right
         float dampen = Dampening(heading, toTarget);
 
-        // ---------- Translation: one combined virtual displacement ----------
+        // ---------- Translation ----------
+        // The step's direction is never changed: only translation gain scales its length.
         Vector3 virtualDelta = physDelta;
-
-        if (warpPathCorrection)
-        {
-            Vector3 dir = LinearAlgebra.Normalize(Flat(WarpCurveEndWorld()) - prevHeadPos);
-            virtualDelta = dir * physDist;
-        }
-        warpCorrectionShift = virtualDelta - physDelta;
 
         translationGainShift = Vector3.zero;
         if (translationGain && walking)
@@ -153,14 +142,6 @@ public class PosGainCalculator : MonoBehaviour
 
         prevHeadPos = Flat(cam.position);
         prevHeading = Heading();
-    }
-
-    // b(1) of the base warp curve in world space, in the same level frame WarpedMesh uses.
-    Vector3 WarpCurveEndWorld()
-    {
-        Quaternion level = Quaternion.LookRotation(Heading(), Vector3.up);
-        Matrix4x4 levelToWorld = Matrix4x4.TRS(cam.position, level, new Vector3(1f, 1f, -1f));
-        return levelToWorld.MultiplyPoint3x4(warp.CurveEnd);
     }
 
     // Steer-to-orbit: outside the circle aim for the tangent point nearest the heading,

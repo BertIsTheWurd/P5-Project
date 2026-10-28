@@ -43,14 +43,32 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
 
     void Setup()
 	{
+ 		RebuildCurves();
+        MakeBezierPerspectives(perspectiveCount);
+	}
+
+    // Rebuilds everything that depends on r and the arch angle.
+    // Needed because h and baseBezier are cached values, not computed properties.
+    void RebuildCurves()
+    {
         if (cam == null) cam = Camera.main; // falls back to the camera tagged "MainCamera"
         // h is the length of both control point handles
         h = 4f/3f * r * Mathf.Tan(thetaRad/4f);
         BaseBezierCurve();
-        MakeBezierPerspectives(perspectiveCount);
         BuildVerticalCurve();
 		if (cam != null) UpdatelevelToWorld();
     }
+    void OnValidate()
+    {
+        // Runs when a value is changed in the inspector.
+        // Lets us adjust r and arch angle live in play mode (pilot testing).
+        if (Application.isPlaying)
+        {
+            RebuildCurves();
+            MakeBezierPerspectives(perspectiveCount);
+        }
+    }
+
 
     void BaseBezierCurve(){
         baseBezier.p_0 = CameraOrigin; // camera sits at the origin of camera space

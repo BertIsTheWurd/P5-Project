@@ -28,8 +28,8 @@ public class LocationManager : MonoBehaviour
         IRLPos = cameraTransform.localPosition; //takes position of the real position of the camera in meters. One Unity "unit" is 1 meter.
         IRLRot = cameraTransform.localRotation.eulerAngles; //same but for angles
         
-        virtualPos = playerTransform.position + IRLPos; //position of the player in virtual space
-        virtualRot = playerTransform.rotation.eulerAngles + IRLRot; //same but for angles
+        virtualPos = playerTransform.position; //position of playspace in virtual space
+        virtualRot = playerTransform.rotation.eulerAngles; //same but for angles
         
         combinedPos = IRLPos + virtualPos; //Players exact location in virtual space
         combinedRot = IRLRot + virtualRot; //Players exact rotation in virtual space
