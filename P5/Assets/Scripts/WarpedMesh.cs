@@ -1,23 +1,37 @@
 using UnityEngine;
 
+[ExecuteAlways]
 public class WarpedMesh : MonoBehaviour
 {
     //Get this to work to also display in edit mode
     //[ExecuteAlways]
     
     public WarpCalculator warp;   // drag the player object in
-    Material material;
+    //Material material;
     MaterialPropertyBlock matBlock;
     Renderer renderer;
-    Mesh workingMesh;
-    Vector3[] sourceVertices;   // the originals, never modified
-    Vector3[] outputVertices;   // reused buffer
+    //Mesh workingMesh;
+    //Vector3[] sourceVertices;   // the originals, never modified
+    //Vector3[] outputVertices;   // reused buffer
     
-    static int toWarpId =  Shader.PropertyToID("_toWarp");
-    static int fromWarpId =  Shader.PropertyToID("_fromWarp");
-    
+    static readonly int toWarpId =  Shader.PropertyToID("_toWarp");
+    static readonly int fromWarpId =  Shader.PropertyToID("_fromWarp");
 
-    void Start(){
+    // Replaces Start(). Also runs after recompiles and play/stop,
+    void OnEnable()
+    {
+        renderer = GetComponent<Renderer>();
+        matBlock = new MaterialPropertyBlock();
+    }
+
+    // Removes our per-object shader values when the component is disabled/removed
+    void OnDisable()
+    {
+        if (renderer != null) renderer.SetPropertyBlock(null);
+    }
+
+    // REPLACED by OnEnable (renderer + property block kept; material and mesh copy dropped).
+    /*void Start(){
         material = GetComponent<MeshRenderer>().material;
         renderer = GetComponent<Renderer>();
         matBlock = new MaterialPropertyBlock();
@@ -27,28 +41,40 @@ public class WarpedMesh : MonoBehaviour
         mf.mesh = workingMesh;
         outputVertices = new Vector3[sourceVertices.Length];
         SendToMaterial();
-    }
+    }*/
 
-    void SendToMaterial()
+    // REPLACED: these four values are now sent every frame in LateUpdate, via the property block instead of .material.
+    /*void SendToMaterial()
     {
         material.SetFloat("_L", warp.L);
         material.SetFloat("_T", warp.T);
         material.SetFloat("_VerticalBend", warp.verticalBend ? 1f : 0f);
         material.SetFloat("_LVertical", warp.LVertical);
-    }
+    }*/
 
     void LateUpdate(){
+        if (warp == null || renderer == null) return;
+        if (warp.perspectiveDirections == null || warp.perspectiveDirections.Length < 8) return;
+        
         Matrix4x4 toWarp   = warp.levelToWorld.inverse * transform.localToWorldMatrix;
         Matrix4x4 fromWarp = toWarp.inverse;
         
-        material.SetFloat("_WeightSum", warp.weightSum);
+        //material.SetFloat("_WeightSum", warp.weightSum);
         
         renderer.GetPropertyBlock(matBlock);
         matBlock.SetMatrix("_toWarp", toWarp);
         matBlock.SetMatrix("_fromWarp", fromWarp);
+        matBlock.SetFloat("_L", warp.L);
+        matBlock.SetFloat("_T", warp.T);
+        matBlock.SetFloat("_VerticalBend", warp.verticalBend ? 1f : 0f);
+        matBlock.SetFloat("_LVertical", warp.LVertical);
+        matBlock.SetFloat("_WeightSum", warp.weightSum);
+		bool warpOn = Application.isPlaying || warp.previewWarpInEditMode;
+   		Shader.SetGlobalFloat("_WarpEnabled", warpOn ? 1f : 0f);
         renderer.SetPropertyBlock(matBlock);
         
         packMatrix();
+	
 
         //Mikkels old code
         /*for (int i = 0; i < sourceVertices.Length; i++){
