@@ -11,7 +11,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="ce723250-25f6-4121-a5ef-88138337d340" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/Assets/Scripts/twoOneTurnReset.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Scripts/twoOneTurnReset.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.P5/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.P5/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Scenes/Testing Scenes/Warp Test.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Scenes/Testing Scenes/Warp Test.unity" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Scripts/PosGainCalculator.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Scripts/PosGainCalculator.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/XR/Settings/OpenXR Package Settings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/XR/Settings/OpenXR Package Settings.asset" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -30,65 +33,6 @@
   <component name="McpProjectServerCommands">
     <commands />
     <urls />
-  </component>
-  <component name="NextEditCompletionFeaturesState">
-    <decayedCancelled>
-      <entry key="MS100" value="3.349405654100729E-7" />
-      <entry key="MS500" value="0.0882181175409852" />
-      <entry key="S2" value="0.9482760742241535" />
-      <entry key="S5" value="2.349834807903157" />
-      <entry key="S10" value="4.765774883618213" />
-      <entry key="S30" value="9.046548020401044" />
-      <entry key="S60" value="10.811827905243824" />
-      <entry key="M2" value="11.847024877038749" />
-      <entry key="M5" value="12.524725295351457" />
-      <entry key="M10" value="12.909286783718121" />
-      <entry key="M15" value="13.664140845684035" />
-      <entry key="M30" value="17.460760192634943" />
-      <entry key="H1" value="23.61478868885904" />
-      <entry key="H2" value="29.300865402107423" />
-      <entry key="H4" value="33.18954669850675" />
-      <entry key="D1" value="37.12553404784812" />
-      <entry key="W1" value="37.87316934197963" />
-    </decayedCancelled>
-    <decayedSelected>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0000000234148656" />
-      <entry key="S2" value="1.0123700916542386" />
-      <entry key="S5" value="1.172563589909644" />
-      <entry key="S10" value="1.4154077393473115" />
-      <entry key="S30" value="1.7461477971625903" />
-      <entry key="S60" value="1.8637984702247339" />
-      <entry key="M2" value="1.9294075910087747" />
-      <entry key="M5" value="1.9711414391717326" />
-      <entry key="M10" value="1.985465087748791" />
-      <entry key="M15" value="1.9902864318198707" />
-      <entry key="M30" value="1.9951313641021824" />
-      <entry key="H1" value="1.9975627118643633" />
-      <entry key="H2" value="1.998780612479219" />
-      <entry key="H4" value="1.9993901202629623" />
-      <entry key="D1" value="1.9998983275374398" />
-      <entry key="W1" value="1.9999854747295562" />
-    </decayedSelected>
-    <decayedShown>
-      <entry key="MS100" value="0.0011777189555068394" />
-      <entry key="MS500" value="0.3205750899960634" />
-      <entry key="S2" value="1.5711248027899614" />
-      <entry key="S5" value="3.283338188882308" />
-      <entry key="S10" value="6.003085654929711" />
-      <entry key="S30" value="10.700472947235387" />
-      <entry key="S60" value="12.622800011485001" />
-      <entry key="M2" value="13.74805133883135" />
-      <entry key="M5" value="14.483993340571296" />
-      <entry key="M10" value="14.888221112220723" />
-      <entry key="M15" value="15.648540553025146" />
-      <entry key="M30" value="19.448799797954024" />
-      <entry key="H1" value="25.605412273741724" />
-      <entry key="H2" value="31.294607903233018" />
-      <entry key="H4" value="35.185881523527" />
-      <entry key="D1" value="39.124832723331046" />
-      <entry key="W1" value="39.873066698510016" />
-    </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 5
@@ -109,7 +53,7 @@
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "cidr.known.project.marker": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "active/shader-version",
+    "git-widget-placeholder": "Merging active/saving-private-main",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
