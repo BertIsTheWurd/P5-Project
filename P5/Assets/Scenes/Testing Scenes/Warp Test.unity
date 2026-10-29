@@ -131,7 +131,6 @@ GameObject:
   - component: {fileID: 14785364}
   - component: {fileID: 14785363}
   - component: {fileID: 14785362}
-  - component: {fileID: 14785361}
   m_Layer: 0
   m_Name: Plane (2)
   m_TagString: Untagged
@@ -139,19 +138,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &14785361
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 14785360}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!64 &14785362
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -258,7 +244,6 @@ GameObject:
   - component: {fileID: 42092510}
   - component: {fileID: 42092509}
   - component: {fileID: 42092508}
-  - component: {fileID: 42092507}
   m_Layer: 0
   m_Name: Plane (7)
   m_TagString: Untagged
@@ -266,19 +251,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &42092507
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 42092506}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!64 &42092508
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -385,7 +357,6 @@ GameObject:
   - component: {fileID: 66495129}
   - component: {fileID: 66495128}
   - component: {fileID: 66495127}
-  - component: {fileID: 66495126}
   m_Layer: 0
   m_Name: Cube (3)
   m_TagString: Untagged
@@ -408,19 +379,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1821878288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &66495126
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 66495124}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!65 &66495127
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -511,7 +469,6 @@ GameObject:
   - component: {fileID: 207310419}
   - component: {fileID: 207310418}
   - component: {fileID: 207310417}
-  - component: {fileID: 207310421}
   m_Layer: 0
   m_Name: Plane
   m_TagString: Untagged
@@ -613,19 +570,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1821878288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &207310421
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 207310416}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!1 &491942365
 GameObject:
   m_ObjectHideFlags: 0
@@ -638,7 +582,6 @@ GameObject:
   - component: {fileID: 491942370}
   - component: {fileID: 491942369}
   - component: {fileID: 491942368}
-  - component: {fileID: 491942367}
   m_Layer: 0
   m_Name: Cube (2)
   m_TagString: Untagged
@@ -661,19 +604,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1821878288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &491942367
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 491942365}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!65 &491942368
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -764,7 +694,6 @@ GameObject:
   - component: {fileID: 588099889}
   - component: {fileID: 588099888}
   - component: {fileID: 588099887}
-  - component: {fileID: 588099886}
   m_Layer: 0
   m_Name: Cube (8)
   m_TagString: Untagged
@@ -787,19 +716,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1821878288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &588099886
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 588099884}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!65 &588099887
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -890,7 +806,6 @@ GameObject:
   - component: {fileID: 998770662}
   - component: {fileID: 998770661}
   - component: {fileID: 998770660}
-  - component: {fileID: 998770659}
   m_Layer: 0
   m_Name: Plane (8)
   m_TagString: Untagged
@@ -898,19 +813,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &998770659
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 998770658}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!64 &998770660
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -1017,7 +919,6 @@ GameObject:
   - component: {fileID: 1108123912}
   - component: {fileID: 1108123911}
   - component: {fileID: 1108123910}
-  - component: {fileID: 1108123909}
   m_Layer: 0
   m_Name: Cube (13)
   m_TagString: Untagged
@@ -1040,19 +941,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1821878288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1108123909
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1108123907}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!65 &1108123910
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1143,7 +1031,6 @@ GameObject:
   - component: {fileID: 1219940548}
   - component: {fileID: 1219940547}
   - component: {fileID: 1219940546}
-  - component: {fileID: 1219940545}
   m_Layer: 0
   m_Name: Cube (9)
   m_TagString: Untagged
@@ -1166,19 +1053,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1821878288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1219940545
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1219940543}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!65 &1219940546
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1269,7 +1143,6 @@ GameObject:
   - component: {fileID: 1227701325}
   - component: {fileID: 1227701324}
   - component: {fileID: 1227701323}
-  - component: {fileID: 1227701322}
   m_Layer: 0
   m_Name: Cube (4)
   m_TagString: Untagged
@@ -1292,19 +1165,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1821878288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1227701322
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1227701320}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!65 &1227701323
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1395,7 +1255,6 @@ GameObject:
   - component: {fileID: 1289677835}
   - component: {fileID: 1289677834}
   - component: {fileID: 1289677833}
-  - component: {fileID: 1289677832}
   m_Layer: 0
   m_Name: Cube (12)
   m_TagString: Untagged
@@ -1418,19 +1277,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1821878288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1289677832
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1289677830}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!65 &1289677833
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1521,7 +1367,6 @@ GameObject:
   - component: {fileID: 1327373882}
   - component: {fileID: 1327373881}
   - component: {fileID: 1327373880}
-  - component: {fileID: 1327373879}
   m_Layer: 0
   m_Name: Cube (1)
   m_TagString: Untagged
@@ -1544,19 +1389,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1821878288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1327373879
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1327373877}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!65 &1327373880
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1647,7 +1479,6 @@ GameObject:
   - component: {fileID: 1402484623}
   - component: {fileID: 1402484622}
   - component: {fileID: 1402484621}
-  - component: {fileID: 1402484620}
   m_Layer: 0
   m_Name: Cube (15)
   m_TagString: Untagged
@@ -1670,19 +1501,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1821878288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1402484620
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1402484618}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!65 &1402484621
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1773,7 +1591,6 @@ GameObject:
   - component: {fileID: 1426843601}
   - component: {fileID: 1426843600}
   - component: {fileID: 1426843599}
-  - component: {fileID: 1426843598}
   m_Layer: 0
   m_Name: Cube (10)
   m_TagString: Untagged
@@ -1796,19 +1613,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1821878288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1426843598
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1426843596}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!65 &1426843599
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1899,7 +1703,6 @@ GameObject:
   - component: {fileID: 1439403019}
   - component: {fileID: 1439403018}
   - component: {fileID: 1439403017}
-  - component: {fileID: 1439403016}
   m_Layer: 0
   m_Name: Cube (6)
   m_TagString: Untagged
@@ -1922,19 +1725,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1821878288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1439403016
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1439403014}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!65 &1439403017
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2025,7 +1815,6 @@ GameObject:
   - component: {fileID: 1522154056}
   - component: {fileID: 1522154055}
   - component: {fileID: 1522154054}
-  - component: {fileID: 1522154053}
   m_Layer: 0
   m_Name: Cube (14)
   m_TagString: Untagged
@@ -2048,19 +1837,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1821878288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1522154053
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1522154051}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!65 &1522154054
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2151,7 +1927,6 @@ GameObject:
   - component: {fileID: 1592305269}
   - component: {fileID: 1592305268}
   - component: {fileID: 1592305267}
-  - component: {fileID: 1592305266}
   m_Layer: 0
   m_Name: Cube (11)
   m_TagString: Untagged
@@ -2174,19 +1949,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1821878288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1592305266
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1592305264}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!65 &1592305267
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2277,7 +2039,6 @@ GameObject:
   - component: {fileID: 1663006254}
   - component: {fileID: 1663006253}
   - component: {fileID: 1663006252}
-  - component: {fileID: 1663006251}
   m_Layer: 0
   m_Name: Cube (5)
   m_TagString: Untagged
@@ -2300,19 +2061,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1821878288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1663006251
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1663006249}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!65 &1663006252
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2403,7 +2151,6 @@ GameObject:
   - component: {fileID: 1707274140}
   - component: {fileID: 1707274139}
   - component: {fileID: 1707274138}
-  - component: {fileID: 1707274142}
   m_Layer: 0
   m_Name: Cube
   m_TagString: Untagged
@@ -2504,116 +2251,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1821878288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1707274142
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1707274137}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
---- !u!1 &1715171837 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 6363199028930284736, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-  m_PrefabInstance: {fileID: 1949677147}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1715171839
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1715171837}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4cd5c82dc57253246811978e9f19451d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LocationManager
-  playerTransform: {fileID: 0}
---- !u!114 &1715171840
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1715171837}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 53aff09dee70a684ea1ca5b25b9e8f0f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PosGainCalculator
-  rotationGain: 0
-  translationGain: 1
-  curvatureGain: 0
-  steeringTarget: 0
-  playSpaceCenterLocal: {x: 0, y: 0, z: 0}
-  orbitRadius: 1
-  orbitLookAheadDeg: 60
-  minRotGain: -0.2
-  maxRotGain: 0.49
-  rotationGainCapDegPerSec: 30
-  rotationThreshold: 1.5
-  translationMode: 0
-  constantTranslationGain: 3
-  minTranslationGain: 0.86
-  maxTranslationGain: 1.26
-  curvatureRadius: 7.5
-  curvatureGainCapDegPerSec: 15
-  onlyAlongWarpBend: 1
-  warpBendSign: 1
-  movementThreshold: 0.2
-  distanceThresholdForDampening: 1.25
-  bearingThresholdForDampening: 45
-  smoothingFactor: 0.125
-  translationGainShift: {x: 0, y: 0, z: 0}
-  rotationGainDeg: 0
-  curvatureGainDeg: 0
-  injectedRotationDeg: 0
---- !u!114 &1715171841
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1715171837}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d55eacc8e7aa2b44095e994ee4a9d731, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpCalculator
-  r: 10
-  circularArchAngle: 90
-  perspectiveCount: 8
-  verticalBend: 1
-  verticalRadius: 100
-  verticalArchAngle: 45
-  bendStartDistance: 30
-  cam: {fileID: 0}
-  levelToWorld:
-    e00: 0
-    e01: 0
-    e02: 0
-    e03: 0
-    e10: 0
-    e11: 0
-    e12: 0
-    e13: 0
-    e20: 0
-    e21: 0
-    e22: 0
-    e23: 0
-    e30: 0
-    e31: 0
-    e32: 0
-    e33: 0
-  perspectiveDirections: []
-  perspectiveWeights: []
-  weightSum: 0
 --- !u!1 &1771617521
 GameObject:
   m_ObjectHideFlags: 0
@@ -2626,7 +2263,6 @@ GameObject:
   - component: {fileID: 1771617525}
   - component: {fileID: 1771617524}
   - component: {fileID: 1771617523}
-  - component: {fileID: 1771617522}
   m_Layer: 0
   m_Name: Plane (3)
   m_TagString: Untagged
@@ -2634,19 +2270,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1771617522
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1771617521}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!64 &1771617523
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -2809,7 +2432,6 @@ GameObject:
   - component: {fileID: 1857834940}
   - component: {fileID: 1857834939}
   - component: {fileID: 1857834938}
-  - component: {fileID: 1857834937}
   m_Layer: 0
   m_Name: Plane (5)
   m_TagString: Untagged
@@ -2817,19 +2439,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1857834937
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1857834936}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!64 &1857834938
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -2941,7 +2550,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!108 &1895223006
 Light:
   m_ObjectHideFlags: 0
@@ -3063,7 +2672,6 @@ GameObject:
   - component: {fileID: 1915240668}
   - component: {fileID: 1915240667}
   - component: {fileID: 1915240666}
-  - component: {fileID: 1915240665}
   m_Layer: 0
   m_Name: Cube (7)
   m_TagString: Untagged
@@ -3086,19 +2694,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1821878288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1915240665
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1915240663}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!65 &1915240666
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3185,18 +2780,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 1799394376380684915, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2048265996183407559, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2048265996183407559, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 2048265996183407559, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.72
@@ -3207,7 +2790,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2048265996183407559, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -13.05
+      value: -3.48
       objectReference: {fileID: 0}
     - target: {fileID: 2048265996183407559, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: m_LocalRotation.w
@@ -3241,32 +2824,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
-    - target: {fileID: 7021140955266755081, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: m_TurnAmount
-      value: 45
-      objectReference: {fileID: 0}
-    - target: {fileID: 7021140955266755081, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: m_DebounceTime
-      value: 0.25
-      objectReference: {fileID: 0}
-    - target: {fileID: 8357972527774409956, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 2370260768441063175, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
+    m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 6363199028930284736, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1715171839}
-    - targetCorrespondingSourceObject: {fileID: 6363199028930284736, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1715171840}
-    - targetCorrespondingSourceObject: {fileID: 6363199028930284736, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1715171841}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
 --- !u!1 &1971562081
 GameObject:
@@ -3280,7 +2841,6 @@ GameObject:
   - component: {fileID: 1971562085}
   - component: {fileID: 1971562084}
   - component: {fileID: 1971562083}
-  - component: {fileID: 1971562082}
   m_Layer: 0
   m_Name: Plane (1)
   m_TagString: Untagged
@@ -3288,19 +2848,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1971562082
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1971562081}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!64 &1971562083
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -3395,6 +2942,85 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1821878288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1978983356
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1978983359}
+  - component: {fileID: 1978983358}
+  - component: {fileID: 1978983357}
+  m_Layer: 0
+  m_Name: EventSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1978983357
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1978983356}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01614664b831546d2ae94a42149d80ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.UI.InputSystemUIInputModule
+  m_SendPointerHoverToParent: 1
+  m_MoveRepeatDelay: 0.5
+  m_MoveRepeatRate: 0.1
+  m_XRTrackingOrigin: {fileID: 0}
+  m_ActionsAsset: {fileID: -944628639613478452, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_PointAction: {fileID: -1654692200621890270, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_MoveAction: {fileID: -8784545083839296357, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_SubmitAction: {fileID: 392368643174621059, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_CancelAction: {fileID: 7727032971491509709, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_LeftClickAction: {fileID: 3001919216989983466, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_MiddleClickAction: {fileID: -2185481485913320682, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_RightClickAction: {fileID: -4090225696740746782, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_ScrollWheelAction: {fileID: 6240969308177333660, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_TrackedDevicePositionAction: {fileID: 6564999863303420839, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_TrackedDeviceOrientationAction: {fileID: 7970375526676320489, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_DeselectOnBackgroundClick: 1
+  m_PointerBehavior: 0
+  m_CursorLockBehavior: 0
+  m_ScrollDeltaPerTick: 6
+--- !u!114 &1978983358
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1978983356}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventSystem
+  m_FirstSelected: {fileID: 0}
+  m_sendNavigationEvents: 1
+  m_DragThreshold: 10
+--- !u!4 &1978983359
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1978983356}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2033485978
 GameObject:
   m_ObjectHideFlags: 0
@@ -3407,7 +3033,6 @@ GameObject:
   - component: {fileID: 2033485982}
   - component: {fileID: 2033485981}
   - component: {fileID: 2033485980}
-  - component: {fileID: 2033485979}
   m_Layer: 0
   m_Name: Plane (6)
   m_TagString: Untagged
@@ -3415,19 +3040,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &2033485979
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2033485978}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!64 &2033485980
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -3534,7 +3146,6 @@ GameObject:
   - component: {fileID: 2035214211}
   - component: {fileID: 2035214210}
   - component: {fileID: 2035214209}
-  - component: {fileID: 2035214208}
   m_Layer: 0
   m_Name: Plane (4)
   m_TagString: Untagged
@@ -3542,19 +3153,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &2035214208
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2035214207}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: efa8e1c475a5e074384932c623960b1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpedMesh
-  warp: {fileID: 1715171841}
 --- !u!64 &2035214209
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -3649,6 +3247,63 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1821878288}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &2157184985339833533
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 46067300325431777, guid: f7b8b10e116864e2f80ba037253b8fff, type: 3}
+      propertyPath: m_Name
+      value: AttachMeshes
+      objectReference: {fileID: 0}
+    - target: {fileID: 5496305901246024041, guid: f7b8b10e116864e2f80ba037253b8fff, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5496305901246024041, guid: f7b8b10e116864e2f80ba037253b8fff, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5496305901246024041, guid: f7b8b10e116864e2f80ba037253b8fff, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5496305901246024041, guid: f7b8b10e116864e2f80ba037253b8fff, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5496305901246024041, guid: f7b8b10e116864e2f80ba037253b8fff, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5496305901246024041, guid: f7b8b10e116864e2f80ba037253b8fff, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5496305901246024041, guid: f7b8b10e116864e2f80ba037253b8fff, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5496305901246024041, guid: f7b8b10e116864e2f80ba037253b8fff, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5496305901246024041, guid: f7b8b10e116864e2f80ba037253b8fff, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5496305901246024041, guid: f7b8b10e116864e2f80ba037253b8fff, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f7b8b10e116864e2f80ba037253b8fff, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -3656,3 +3311,5 @@ SceneRoots:
   - {fileID: 1895223007}
   - {fileID: 1821878288}
   - {fileID: 1949677147}
+  - {fileID: 2157184985339833533}
+  - {fileID: 1978983359}

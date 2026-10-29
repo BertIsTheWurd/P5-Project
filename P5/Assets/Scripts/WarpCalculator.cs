@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[ExecuteAlways]
 public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from BaseMathFormulas
 {
     public float r = 10f; //radius in meters
@@ -25,19 +26,29 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
 
     public Camera cam;
     public Matrix4x4 levelToWorld; // the camera's level plane in world space
+    public bool previewWarpInEditMode = true; //Show the warp in Scene view while editing
 
+    [Range(0.5f, 3f)]
+    [Tooltip("Exponent of the multiperspective weights (1 + cos)^p. 2 = original, lower = wider/softer blend.")]
+    public float weightExponent = 2f;
     
     //stuff for MakeBezierPerspectives():
     //cubicBezierControlPoints[] bezierPerspectives; // array of bezier control point struct
     [Header("Do not change!")] public Vector3[] perspectiveDirections;   // v_i
     public float[] perspectiveWeights;        // w_i
     public float weightSum;                   // sum of w_i
-    
-    void Awake()
-    {
-        RebuildCurves();
+
+	// Runs in the editor when you change a value in the Inspector (e.g. radius),
+	// so the Scene view updates live.
+	void OnEnable(){ Setup(); }
+
+    void Setup()
+	{
+ 		RebuildCurves();
         MakeBezierPerspectives(perspectiveCount);
-    }
+        // Sharpness of the multiperspective weights, read by Fusing in FuseVertex.hlsl
+        Shader.SetGlobalFloat("_WeightExponent", weightExponent);
+	}
 
     // Rebuilds everything that depends on r and the arch angle.
     // Needed because h and baseBezier are cached values, not computed properties.
@@ -48,9 +59,11 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
         h = 4f/3f * r * Mathf.Tan(thetaRad/4f);
         BaseBezierCurve();
         BuildVerticalCurve();
+		if (cam != null) UpdatelevelToWorld();
     }
     void OnValidate()
     {
+		if (isActiveAndEnabled) Setup();
         // Runs when a value is changed in the inspector.
         // Lets us adjust r and arch angle live in play mode (pilot testing).
         if (Application.isPlaying)
@@ -70,7 +83,10 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
         Shader.SetGlobalMatrix("_BaseBezier", mBaseBezier);
     } 
 
-    void Update(){
+    void Update()
+	{
+		if (cam == null) cam = Camera.main;
+    	if (cam == null) return;   // no camera yet: do nothing instead of crashing
         UpdatelevelToWorld();
     }
 
@@ -154,13 +170,20 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
 
 
     public Vector3 FuseVertex(Vector3 X){
+        // Horizontal direction from the head to the vertex (same as d in Fusing)
+        Vector3 flat = new Vector3(X.x, 0f, X.z);
+        Vector3 d = flat.sqrMagnitude > 1e-8f ? flat.normalized : Vector3.zero;
+
         Vector3 sum = Vector3.zero;
+        float wSum = 0f;
         for (int j = 0; j < perspectiveDirections.Length; j++){
             Matrix4x4 R = LinearAlgebra.RotateXZPlane(perspectiveDirections[j]);
             Vector3 warped = SweepVertex(LinearAlgebra.MultiplyMatrixPoint(R, X));
-            sum += perspectiveWeights[j] * LinearAlgebra.MultiplyMatrixPoint(R.transpose, warped);
+            float w = Mathf.Pow(Mathf.Max(0f, 1f + Vector3.Dot(perspectiveDirections[j], d)), weightExponent);
+            sum += w * LinearAlgebra.MultiplyMatrixPoint(R.transpose, warped);
+            wSum += w;
         }
-        return sum / weightSum;
+        return sum / wSum;
     }
 
     protected float DetermineParameter(Vector3 vertex) => -vertex.z / L;   // signed: negative behind you
