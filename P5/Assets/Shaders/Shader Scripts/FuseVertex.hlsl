@@ -4,6 +4,10 @@
 float4x4 _toWarp;
 float4x4 _fromWarp;
 
+// Sharpness of the multiperspective weights, set globally from WarpCalculator.
+// 2 = original (1 + cos)^2. Lower values = wider weights, softer blend between perspectives.
+float _WeightExponent;
+
 struct perspective
 {
     float3 perspectiveDirections[8];
@@ -237,13 +241,14 @@ float3 Fusing(perspective pers, float3 p, float L, float T, cubicBezierControlPo
     float3 sum = float3(0,0,0);
     float3 flat = float3(p.x, 0, p.z); //Newly added
     float3 d = LengthSquared(flat) > 1e-8 ? normalize(flat) : float3(0,0,0); //Newly added
+    float weightExp = _WeightExponent > 0 ? _WeightExponent : 2.0;
     float wSum = 0; //Newly added
     for (int j = 0; j < 8; j++)
     {
         float4x4 R = RotateXZPlane(pers.perspectiveDirections[j]);
         float3 warped = SweepVertex(MultiplyMatrixPoint(R, p), L, T, baseBezier, verticalBend, LVertical, verticalBezier);
-        float c = 1 + dot(pers.perspectiveDirections[j], d);
-        float w = c * c; //Newly added
+        float c = max(0, 1 + dot(pers.perspectiveDirections[j], d));
+        float w = pow(c, weightExp);   // weight: higher exponent = sharper, lower = wider
         wSum += w; //Newly added
         sum += w * MultiplyMatrixPoint(Transpose(R), warped);
     }
