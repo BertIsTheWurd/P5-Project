@@ -28,6 +28,9 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     public Matrix4x4 levelToWorld; // the camera's level plane in world space
     public bool previewWarpInEditMode = true; //Show the warp in Scene view while editing
 
+    [Range(0.5f, 3f)]
+    [Tooltip("Exponent of the multiperspective weights (1 + cos)^p. 2 = original, lower = wider/softer blend.")]
+    public float weightExponent = 2f;
     
     //stuff for MakeBezierPerspectives():
     //cubicBezierControlPoints[] bezierPerspectives; // array of bezier control point struct
@@ -43,6 +46,8 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
 	{
  		RebuildCurves();
         MakeBezierPerspectives(perspectiveCount);
+        // Sharpness of the multiperspective weights, read by Fusing in FuseVertex.hlsl
+        Shader.SetGlobalFloat("_WeightExponent", weightExponent);
 	}
 
     // Rebuilds everything that depends on r and the arch angle.
@@ -165,13 +170,20 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
 
 
     public Vector3 FuseVertex(Vector3 X){
+        // Horizontal direction from the head to the vertex (same as d in Fusing)
+        Vector3 flat = new Vector3(X.x, 0f, X.z);
+        Vector3 d = flat.sqrMagnitude > 1e-8f ? flat.normalized : Vector3.zero;
+
         Vector3 sum = Vector3.zero;
+        float wSum = 0f;
         for (int j = 0; j < perspectiveDirections.Length; j++){
             Matrix4x4 R = LinearAlgebra.RotateXZPlane(perspectiveDirections[j]);
             Vector3 warped = SweepVertex(LinearAlgebra.MultiplyMatrixPoint(R, X));
-            sum += perspectiveWeights[j] * LinearAlgebra.MultiplyMatrixPoint(R.transpose, warped);
+            float w = Mathf.Pow(Mathf.Max(0f, 1f + Vector3.Dot(perspectiveDirections[j], d)), weightExponent);
+            sum += w * LinearAlgebra.MultiplyMatrixPoint(R.transpose, warped);
+            wSum += w;
         }
-        return sum / weightSum;
+        return sum / wSum;
     }
 
     protected float DetermineParameter(Vector3 vertex) => -vertex.z / L;   // signed: negative behind you

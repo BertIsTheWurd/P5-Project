@@ -17,17 +17,47 @@ public class WarpedMesh : MonoBehaviour
     static readonly int toWarpId =  Shader.PropertyToID("_toWarp");
     static readonly int fromWarpId =  Shader.PropertyToID("_fromWarp");
 
+    [Tooltip("Extra room around the mesh bounds, so Unity doesn't cull objects whose warped position is visible.")]
+    [SerializeField] float boundsMargin = 10f;   // metres
+
+    void Start()
+    {
+        var meshFilter = GetComponent<MeshFilter>();
+        var meshRenderer = GetComponent<Renderer>();
+
+        // Unity culls using the UNWARPED mesh bounds, but the warp moves vertices outside them.
+        // Expanding the bounds makes Unity draw the object whenever its warped version could be in view.
+        Bounds b = meshFilter.sharedMesh.bounds;   // local space, unwarped
+        b.Expand(2f * boundsMargin);               // Expand adds to the full size, so 2x = margin on each side
+        meshRenderer.localBounds = b;              // overrides the bounds used for culling (Unity 2021.2+)
+    }
+    
     // Replaces Start(). Also runs after recompiles and play/stop,
     void OnEnable()
     {
         renderer = GetComponent<Renderer>();
         matBlock = new MaterialPropertyBlock();
+
+        // Unity culls objects using the UNWARPED mesh bounds, but the shader moves vertices
+        // outside them. The old CPU version called RecalculateBounds() every frame; the GPU
+        // version can't, so we enlarge the bounds once to cover where the warp can move vertices.
+        var meshFilter = GetComponent<MeshFilter>();
+        if (meshFilter != null && meshFilter.sharedMesh != null)
+        {
+            Bounds b = meshFilter.sharedMesh.bounds;   // local space, unwarped
+            b.Expand(2f * boundsMargin);               // Expand adds to the full size, so 2x = margin on each side
+            renderer.localBounds = b;                  // overrides the culling bounds only, the mesh asset is untouched
+        }
     }
 
-    // Removes our per-object shader values when the component is disabled/removed
+// Removes our per-object shader values and bounds override when the component is disabled/removed
     void OnDisable()
     {
-        if (renderer != null) renderer.SetPropertyBlock(null);
+        if (renderer != null)
+        {
+            renderer.SetPropertyBlock(null);
+            renderer.ResetLocalBounds();
+        }
     }
 
     // REPLACED by OnEnable (renderer + property block kept; material and mesh copy dropped).
