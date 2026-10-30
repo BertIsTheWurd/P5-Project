@@ -14,6 +14,7 @@ public class TwoOneTurnReset : MonoBehaviour
     public float gain = 2f;                           // 180 physical * 2 = 360 virtual
     public GameObject prompt;                         // "Please turn around" UI
     public UnityEvent onResetStarted, onResetCompleted;
+    public DataTracker tracker;
 
     public bool IsResetting { get; private set; }
 
@@ -71,6 +72,7 @@ public class TwoOneTurnReset : MonoBehaviour
         turned = 0f;
         if (prompt) prompt.SetActive(true);
         onResetStarted?.Invoke();
+        tracker.TrackStartReset();
     }
 
     void EndReset()
@@ -78,5 +80,6 @@ public class TwoOneTurnReset : MonoBehaviour
         IsResetting = false;
         if (prompt) prompt.SetActive(false);
         onResetCompleted?.Invoke();
+        tracker.TrackEndReset();
     }
 }

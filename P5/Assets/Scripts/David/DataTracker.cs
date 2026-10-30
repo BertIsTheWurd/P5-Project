@@ -70,13 +70,11 @@ public class DataTracker : MonoBehaviour
 
     public void TrackStartReset()
     {
-        Debug.Log("2to1 Reset started");
         LogEvent("2to1 Reset started");
     }
 
     public void TrackEndReset()
     {
-        Debug.Log("2to1 Reset stopped");
         LogEvent("2to1 Reset stopped");
     }
 
