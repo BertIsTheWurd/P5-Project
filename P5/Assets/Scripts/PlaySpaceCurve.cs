@@ -5,8 +5,10 @@ using UnityEngine;
 //   l2: the wall l1 hits. The curve bends into the larger of the two angles l1 makes with l2
 //       (the way the walk already leans), faded in with smootherstep from S to C2:
 //       S is the play space centre, C2 is c2Distance from I along l1. Past C2 it is the full tangent arc.
-// NEW: re-aiming l1 makes the curve and the warp's direction jump. That jump is undone at a set speed
-//      (SPEED: turnSpeed, lengthSpeed); apart from it, the curve still follows the profile above.
+// NEW: the curve and the warp's direction follow that profile, but (PER METRE) they change by at most a set
+//      amount for every metre you walk forward (bendPerMetre, lengthPerMetre). So the curve only reshapes
+//      while you walk: standing still or looking around changes nothing, and re-aiming l1 makes no jump.
+//      (Keep stepSize around 0.5: turning your head moves your eyes 10-20 cm, which a much smaller step reads as walking.)
 // Outside the play space (the curve-freezing zone) the curve keeps its last shape.
 // Beyond that zone, TwoOneTurnReset takes over.
 [DefaultExecutionOrder(-50)] // after LocationManager (-100), before WarpCalculator and WarpedMesh use the curve
@@ -17,13 +19,21 @@ public class PlaySpaceCurve : MonoBehaviour
 
     [Tooltip("Metres the player walks before l1 is re-aimed along their walking direction.")]
     [SerializeField, Min(0.05f)] float stepSize = 0.5f;
-    [Tooltip("C2: distance from the wall, measured along l1, where the curve reaches its full bend.")]
+    // FIX (tooltip): C2 has to lie between S and the wall, or there is no fade-in at all
+    [Tooltip("C2: distance from the wall, measured along l1, where the curve reaches its full bend. Keep it under half the play space (1.75 m for 3.5 m): further out, C2 is behind S, and the curve snaps to its full bend as you cross the middle.")]
     [SerializeField, Min(0.01f)] float c2Distance = 1f;
-    // SPEED: speeds instead of smoothingTime, so a big change takes longer instead of moving faster
-    [Tooltip("Degrees per second. How fast the curve's bend and the warp's direction move to their new values when l1 is re-aimed. 0 = off, they jump.")]
-    [SerializeField, Min(0f)] float turnSpeed = 60f;
-    [Tooltip("Metres per second. How fast the curve's length moves to its new value when l1 is re-aimed. 0 = off, it jumps.")]
-    [SerializeField, Min(0f)] float lengthSpeed = 1.5f;
+    // PER METRE: limits per metre walked instead of speeds per second, so the curve only changes while you walk
+    // FIX: the defaults were below how fast the profile itself changes, so the curve fell behind it and never became
+    // the tangent arc past C2. The profile changes fastest when you walk straight out from the middle at a wall
+    // (CHANGED: these numbers depend on C2): with a 3.5 m play space it bends by up to about 185°/m with C2 at 1 m,
+    // and 280°/m with C2 at 1.25 m, where the fade-in is only 0.5 m long. Its length changes by up to 2 or 2.7 m
+    // per metre walked. Above those, the limits only slow down real jumps (re-aiming l1, snaps).
+    [Tooltip("Degrees per metre walked. The most the curve's bend and the warp's direction may change for every metre you walk forward. The curve falls behind the profile below about 185 with C2 at 1 m, or 280 with C2 at 1.25 m (3.5 m play space). 0 = off, they follow at once.")]
+    [SerializeField, Min(0f)] float bendPerMetre = 180f;   // FIX: was 45
+    [Tooltip("Metres per metre walked. The most the curve's length may change for every metre you walk forward. The curve falls behind the profile below about 2 with C2 at 1 m, or 2.7 with C2 at 1.25 m. 0 = off, it follows at once.")]
+    [SerializeField, Min(0f)] float lengthPerMetre = 3f;   // FIX: was 1
+    [Tooltip("Degrees. Walking within this angle of straight at a wall keeps the side the curve already bends to, so sway can't flip it back and forth. 0 = off.")]
+    [SerializeField, Range(0f, 45f)] float sideDeadZone = 10f;   // FIX: new
 
     const float MinArc = 1e-3f;       // radians: below this the curve counts as straight
     const float MinDistance = 0.05f;  // metres: keeps the curve finite when the player is right at the wall
@@ -32,13 +42,12 @@ public class PlaySpaceCurve : MonoBehaviour
     bool started, hasL1, wasOutside;
     Vector3 lastStepPos, walkDir;     // play space coordinates (rig-local, y = 0)
     int wallAxis;                     // the wall l1 hits: 0 = an x wall (x = ±half.x), 1 = a z wall (z = ±half.y)
-    float corner;                     // θ, the angle between l1 and l2
+    float corner;                     // θ, the turn at the corner: cos θ = u1 · u2 (GUIDE wording)
     float side = 1f;                  // +1 = the curve bends right, -1 = left
     Vector3 lastP, lastI;             // for the gizmo
-    bool newL1;                       // NEW: l1 was re-aimed this frame
     float curveBend, curveLength = 1f;   // NEW: the curve as it is shown: signed arc angle (+ = right, radians) and length L
-    float bendJump, lengthJump;       // NEW: what is left of the last jump, fading out
     Vector3 frameDir;                 // NEW: the warp's direction as it is shown (play space), turning towards walkDir
+    float furthest, walked;           // PER METRE: how far along l1 you have got since it was aimed, and the new ground covered this frame
 
     void Start()
     {
@@ -63,6 +72,7 @@ public class PlaySpaceCurve : MonoBehaviour
         {
             walkDir = (p - lastStepPos).normalized;
             lastStepPos = p;
+            furthest = 0f;                    // PER METRE: the new l1 starts here
             // NEW: the first l1 (at the start, or back in from the freeze zone) sets the warp's direction at once.
             // After a 2:1 reset you walk back the other way, so walkDir has turned about 180°. With 8 perspectives
             // the warp looks the same every 45°, so that jump barely shows, while turning through 180° makes the world wobble.
@@ -70,14 +80,28 @@ public class PlaySpaceCurve : MonoBehaviour
             CastL1(p, half);
         }
 
+        // PER METRE: new ground covered along l1 this frame. Only getting further than before counts,
+        // so head sway and looking around, which move the head back and forth, change nothing.
+        float along = Vector3.Dot(p - lastStepPos, walkDir);
+        walked = Mathf.Max(0f, along - furthest);
+        furthest = Mathf.Max(furthest, along);
+
         // The warp's frame follows the walking direction
         if (walkDir != Vector3.zero)
         {
-            // NEW: it turns towards walkDir around the vertical axis (SPEED: at turnSpeed), like the curve's bend.
+            // NEW: it turns towards walkDir around the vertical axis (PER METRE: by bendPerMetre), like the curve's bend.
             // While the curve is frozen it holds still in the play space, like the curve
             // (with the tight curve at the wall, turning it moves the world a lot).
             if (inside && hasL1)
-                frameDir = Quaternion.RotateTowards(Quaternion.LookRotation(frameDir), Quaternion.LookRotation(walkDir), MaxStep(turnSpeed)) * Vector3.forward;
+            {
+                // FIX: the warp looks the same every 45° (360° / its 8 perspectives). So first move frameDir by whole 45° steps
+                // to the copy nearest walkDir, which changes nothing you can see, and then turn only the rest (at most 22.5°).
+                // Before, it turned all the way round: after you turned around, it took up to a metre of walking (at 180°/m) to line up with l1,
+                // and until then the curve pointed away from where you were walking.
+                float symmetry = 360f / Mathf.Max(1, warp.perspectiveDirections.Length);
+                frameDir = Quaternion.AngleAxis(Mathf.Round(Vector3.SignedAngle(frameDir, walkDir, Vector3.up) / symmetry) * symmetry, Vector3.up) * frameDir;
+                frameDir = Quaternion.RotateTowards(Quaternion.LookRotation(frameDir), Quaternion.LookRotation(walkDir), MaxStep(bendPerMetre)) * Vector3.forward;
+            }
             warp.walkDirection = rig.TransformDirection(frameDir);   // CHANGED: frameDir instead of walkDir
         }
 
@@ -94,11 +118,16 @@ public class PlaySpaceCurve : MonoBehaviour
         // that is the wall direction the walk already leans towards.
         Vector3 along = wallAxis == 0 ? Vector3.forward : Vector3.right;
         float lean = Vector3.Dot(walkDir, along);
-        if (Mathf.Abs(lean) > 1e-3f)   // walking straight at the wall: keep the previous side
-            side = Mathf.Sign(Vector3.Cross(walkDir, along * Mathf.Sign(lean)).y);
-        corner = Mathf.Acos(Mathf.Clamp01(Mathf.Abs(lean)));
+        float leanSide = Mathf.Sign(Vector3.Cross(walkDir, along * Mathf.Sign(lean)).y);   // GUIDE: the side the walk leans towards
+        // walking (FIX: within sideDeadZone of) straight at the wall: keep the previous side
+        if (Mathf.Abs(lean) > Mathf.Max(1e-3f, Mathf.Sin(sideDeadZone * Mathf.Deg2Rad)))
+            side = leanSide;                                                                // GUIDE: same value as before
+        corner = Mathf.Acos(Mathf.Clamp01(Mathf.Abs(lean)));   // θ for turning to the side the walk leans towards
+        // GUIDE: cos θ = u1 · u2, with u2 the wall direction on the side the curve bends to. When the dead zone keeps
+        // the other side, that is the larger turn, 180° minus the angle above. Otherwise the arc would stop short of
+        // the wall's direction and never become the tangent arc.
+        if (side != leanSide) corner = Mathf.PI - corner;
         hasL1 = true;
-        newL1 = true;                  // NEW
     }
 
     // The smootherstep fade-in from bezier-fade-in-profiles. Its curve is a circular arc with
@@ -120,32 +149,23 @@ public class PlaySpaceCurve : MonoBehaviour
         ShowCurve(side * phi, d / (kappa * tanHalf) * phi);            // CHANGED: the arc as its signed angle and length L = r φ
     }
 
-    // NEW: shows the target arc, except that the jump re-aiming l1 makes is undone at a set speed (SPEED).
+    // NEW: shows the target arc. PER METRE: the shown arc moves towards it by at most bendPerMetre and
+    // lengthPerMetre for every metre walked, for every change (the profile as well as a re-aimed l1),
+    // so a big change takes more walking instead of moving faster.
     // It works on the arc's signed angle and length rather than on the control points, so every curve
     // in between is still an arc (left <-> right passes through straight), and L stays the curve's real length.
     void ShowCurve(float targetBend, float targetLength)
     {
-        if (newL1)   // l1 was just re-aimed: keep the jump it makes, so it can fade out
-        {
-            bendJump = curveBend - targetBend;
-            lengthJump = curveLength - targetLength;
-            newL1 = false;
-        }
-        // SPEED: the jump shrinks by a set amount per second, not by a set share of itself,
-        // so every change moves at the same speed, however big it is
-        bendJump = Mathf.MoveTowards(bendJump, 0f, MaxStep(turnSpeed * Mathf.Deg2Rad));
-        lengthJump = Mathf.MoveTowards(lengthJump, 0f, MaxStep(lengthSpeed));
-        // never bends more, or gets shorter, than l1 can ask for
-        curveBend = Mathf.Clamp(targetBend + bendJump, -Mathf.PI / 2f, Mathf.PI / 2f);
-        curveLength = Mathf.Max(targetLength + lengthJump, MinDistance);
+        curveBend = Mathf.MoveTowards(curveBend, targetBend, MaxStep(bendPerMetre * Mathf.Deg2Rad));
+        curveLength = Mathf.MoveTowards(curveLength, targetLength, MaxStep(lengthPerMetre));
 
         float arc = Mathf.Abs(curveBend);
         if (arc < MinArc) SetStraight(curveLength);
         else warp.SetCurve(curveLength / arc, arc, Mathf.Sign(curveBend));
     }
 
-    // SPEED (replaces Fade): how far something moving at this speed gets this frame. 0 = off: all the way at once.
-    static float MaxStep(float speed) => speed > 0f ? speed * Time.deltaTime : float.PositiveInfinity;
+    // PER METRE (replaces the speeds): the most that may change this frame, at this rate per metre walked. 0 = off: all of it.
+    float MaxStep(float perMetre) => perMetre > 0f ? perMetre * walked : float.PositiveInfinity;
 
     void SetStraight(float length) => warp.SetCurve(length / MinArc, MinArc, side);
 
