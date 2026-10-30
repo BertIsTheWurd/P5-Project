@@ -87,13 +87,27 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
 
     // NEW: lets PlaySpaceCurve reshape the base curve every frame, reusing the arc above.
     // The smootherstep corner curve from bezier-fade-in-profiles is a circular arc,
-    // so a radius, an arch angle and a side are all it needs.
+    // so a radius, an arch angle and a side are all it needs. (CHANGED: PlaySpaceCurve now uses the one below.)
     public void SetCurve(float radius, float archAngleRad, float side)
     {
         r = radius;
         circularArchAngle = archAngleRad * Mathf.Rad2Deg;
         turnSide = side;
         RebuildCurves();
+    }
+
+    // NEW: as above, but PlaySpaceCurve also hands over the four control points, worked out with the formulas of
+    // bezier-smootherstep-guide (steps 4-6) in the level frame, and the warp uses those instead of the arc above.
+    // r, the arch angle and the side are still kept, so that L = r φ, T and CurveEnd stay right.
+    public void SetCurve(float radius, float archAngleRad, float side, Vector3 b0, Vector3 b1, Vector3 b2, Vector3 b3)
+    {
+        r = radius;
+        circularArchAngle = archAngleRad * Mathf.Rad2Deg;
+        turnSide = side;
+        baseBezier = new cubicBezierControlPoints(b0, b1, b2, b3);
+        Shader.SetGlobalMatrix("_BaseBezier", new Matrix4x4(b0, b1, b2, b3));
+        BuildVerticalCurve();
+        if (cam != null) UpdatelevelToWorld();
     }
 
     void Update()
@@ -240,3 +254,4 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
         Gizmos.DrawSphere(w3, 0.1f);
     }
 }
+ 
