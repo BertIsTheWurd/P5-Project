@@ -5,6 +5,8 @@ using UnityEngine;
 //   l2: the wall l1 hits. The curve bends into the larger of the two angles l1 makes with l2
 //       (the way the walk already leans), faded in with smootherstep from S to C2:
 //       S is the play space centre, C2 is c2Distance from I along l1. Past C2 it is the full tangent arc.
+// CHANGED: built with bezier-smootherstep-guide (Summary): steps 1-3 give θ, d and φ (CastL1, ShapeCurve), and
+//      steps 4-6 give σ, η, T2 and the four control points B0..B3 (ControlPoints), which are what the warp uses.
 // NEW: the curve and the warp's direction follow that profile, but (PER METRE) they change by at most a set
 //      amount for every metre you walk forward (bendPerMetre, lengthPerMetre). So the curve only reshapes
 //      while you walk: standing still or looking around changes nothing, and re-aiming l1 makes no jump.
@@ -26,11 +28,11 @@ public class PlaySpaceCurve : MonoBehaviour
     // FIX: the defaults were below how fast the profile itself changes, so the curve fell behind it and never became
     // the tangent arc past C2. The profile changes fastest when you walk straight out from the middle at a wall
     // (CHANGED: these numbers depend on C2): with a 3.5 m play space it bends by up to about 185°/m with C2 at 1 m,
-    // and 280°/m with C2 at 1.25 m, where the fade-in is only 0.5 m long. Its length changes by up to 2 or 2.7 m
-    // per metre walked. Above those, the limits only slow down real jumps (re-aiming l1, snaps).
-    [Tooltip("Degrees per metre walked. The most the curve's bend and the warp's direction may change for every metre you walk forward. The curve falls behind the profile below about 185 with C2 at 1 m, or 280 with C2 at 1.25 m (3.5 m play space). 0 = off, they follow at once.")]
+    // and 280°/m with C2 at 1.25 m, where the fade-in is only 0.5 m long. CHANGED: d gets 1 m shorter for every
+    // metre walked along l1. Above those, the limits only slow down real jumps (re-aiming l1, snaps).
+    [Tooltip("Degrees per metre walked. The most the curve's turn φ, its corner angle θ and the warp's direction may change for every metre you walk forward. The curve falls behind the profile below about 185 with C2 at 1 m, or 280 with C2 at 1.25 m (3.5 m play space). 0 = off, they follow at once.")]
     [SerializeField, Min(0f)] float bendPerMetre = 180f;   // FIX: was 45
-    [Tooltip("Metres per metre walked. The most the curve's length may change for every metre you walk forward. The curve falls behind the profile below about 2 with C2 at 1 m, or 2.7 with C2 at 1.25 m. 0 = off, it follows at once.")]
+    [Tooltip("Metres per metre walked. The most the curve's d (from you to the corner I) may change for every metre you walk forward. Walking along l1 makes d 1 m shorter per metre, so keep this above 1. 0 = off, it follows at once.")]
     [SerializeField, Min(0f)] float lengthPerMetre = 3f;   // FIX: was 1
     [Tooltip("Degrees. Walking within this angle of straight at a wall keeps the side the curve already bends to, so sway can't flip it back and forth. 0 = off.")]
     [SerializeField, Range(0f, 45f)] float sideDeadZone = 10f;   // FIX: new
@@ -45,7 +47,8 @@ public class PlaySpaceCurve : MonoBehaviour
     float corner;                     // θ, the turn at the corner: cos θ = u1 · u2 (GUIDE wording)
     float side = 1f;                  // +1 = the curve bends right, -1 = left
     Vector3 lastP, lastI;             // for the gizmo
-    float curveBend, curveLength = 1f;   // NEW: the curve as it is shown: signed arc angle (+ = right, radians) and length L
+    // NEW: the curve as it is shown. CHANGED: as the guide's φ (signed: + = right, radians), d and θ, which ControlPoints turns into B0..B3
+    float curveBend, curveDistance = 1f, curveCorner = Mathf.PI / 2f;
     Vector3 frameDir;                 // NEW: the warp's direction as it is shown (play space), turning towards walkDir
     float furthest, walked;           // PER METRE: how far along l1 you have got since it was aimed, and the new ground covered this frame
 
@@ -54,7 +57,7 @@ public class PlaySpaceCurve : MonoBehaviour
         if (locationManager == null) locationManager = GetComponent<LocationManager>();
         if (warp == null) warp = GetComponent<WarpCalculator>();
         rig = locationManager.transform;
-        SetStraight(1f);              // no walking direction yet: no bend
+        ApplyCurve();                 // CHANGED: no walking direction yet: no bend (φ = 0, d = 1 m)
     }
 
     void Update()
@@ -122,16 +125,14 @@ public class PlaySpaceCurve : MonoBehaviour
         // walking (FIX: within sideDeadZone of) straight at the wall: keep the previous side
         if (Mathf.Abs(lean) > Mathf.Max(1e-3f, Mathf.Sin(sideDeadZone * Mathf.Deg2Rad)))
             side = leanSide;                                                                // GUIDE: same value as before
-        corner = Mathf.Acos(Mathf.Clamp01(Mathf.Abs(lean)));   // θ for turning to the side the walk leans towards
-        // GUIDE: cos θ = u1 · u2, with u2 the wall direction on the side the curve bends to. When the dead zone keeps
-        // the other side, that is the larger turn, 180° minus the angle above. Otherwise the arc would stop short of
-        // the wall's direction and never become the tangent arc.
-        if (side != leanSide) corner = Mathf.PI - corner;
+        // GUIDE: u1 = walkDir, and u2 runs along l2 away from I, towards the side the curve bends to.
+        // When the dead zone keeps the other side, that is the larger turn.
+        Vector3 u2 = side == leanSide ? along * Mathf.Sign(lean) : -along * Mathf.Sign(lean);
+        corner = Mathf.Atan2(Mathf.Abs(walkDir.x * u2.z - walkDir.z * u2.x), Vector3.Dot(walkDir, u2));   // CHANGED: GUIDE step 1, θ = atan2(|u1 × u2|, u1 · u2)
         hasL1 = true;
     }
 
-    // The smootherstep fade-in from bezier-fade-in-profiles. Its curve is a circular arc with
-    // radius d / (κ tan(θ/2)) and angle φ, which is exactly what WarpCalculator already builds.
+    // The smootherstep fade-in (GUIDE steps 2 and 3): d, κ and φ for where you are on l1
     void ShapeCurve(Vector3 p, Vector2 half)
     {
         float d = Mathf.Max(wallAxis == 0 ? DistanceToWall(p.x, walkDir.x, half.x)
@@ -139,35 +140,63 @@ public class PlaySpaceCurve : MonoBehaviour
         lastP = p;
         lastI = p + d * walkDir;                                   // I, where l1 meets l2
         float d0 = lastI.magnitude;                                // d0 = |IS|, S = the play space centre
+        // GUIDE step 2: t comes from where you are, so d = d0 - t (d0 - d2) is the d measured above (d2 = c2Distance)
         float t = Mathf.Clamp01((d0 - d) / Mathf.Max(d0 - c2Distance, 1e-3f));   // 0 at S, 1 at C2
-        float kappa = Mathf.Min(1f, t * t * t * (t * (6f * t - 15f) + 10f));   // smootherstep κ(t)
+        float kappa = Mathf.Min(1f, t * t * t * (t * (6f * t - 15f) + 10f));   // smootherstep κ(t), clamped to [0, 1]
         // CHANGED: Min(1, ...). Just before C2, float rounding can make κ 1.0000001, and √(1 - κ) below is then NaN
-
-        float tanHalf = Mathf.Tan(corner / 2f);
-        if (kappa * tanHalf < MinArc) { ShowCurve(0f, d); return; }   // CHANGED: straight, length d
-        float phi = corner - 2f * Mathf.Asin(Mathf.Min(1f, Mathf.Sin(corner / 2f) * Mathf.Sqrt(1f - kappa)));   // φ(t)
-        ShowCurve(side * phi, d / (kappa * tanHalf) * phi);            // CHANGED: the arc as its signed angle and length L = r φ
+        float phi = corner - 2f * Mathf.Asin(Mathf.Min(1f, Mathf.Sin(corner / 2f) * Mathf.Sqrt(1f - kappa)));   // GUIDE step 3: φ
+        ShowCurve(side * phi, d, corner);                          // CHANGED: the guide's φ (signed), d and θ
     }
 
-    // NEW: shows the target arc. PER METRE: the shown arc moves towards it by at most bendPerMetre and
-    // lengthPerMetre for every metre walked, for every change (the profile as well as a re-aimed l1),
+    // NEW: shows the target curve. PER METRE: the shown curve moves towards it by at most bendPerMetre (φ and θ) and
+    // lengthPerMetre (d) for every metre walked, for every change (the profile as well as a re-aimed l1),
     // so a big change takes more walking instead of moving faster.
-    // It works on the arc's signed angle and length rather than on the control points, so every curve
-    // in between is still an arc (left <-> right passes through straight), and L stays the curve's real length.
-    void ShowCurve(float targetBend, float targetLength)
+    // CHANGED: it works on the guide's φ, d and θ, so every curve in between is also one of the guide's curves
+    // (left <-> right passes through straight), with its control points from the guide's formulas.
+    void ShowCurve(float targetBend, float targetDistance, float targetCorner)
     {
         curveBend = Mathf.MoveTowards(curveBend, targetBend, MaxStep(bendPerMetre * Mathf.Deg2Rad));
-        curveLength = Mathf.MoveTowards(curveLength, targetLength, MaxStep(lengthPerMetre));
-
-        float arc = Mathf.Abs(curveBend);
-        if (arc < MinArc) SetStraight(curveLength);
-        else warp.SetCurve(curveLength / arc, arc, Mathf.Sign(curveBend));
+        curveCorner = Mathf.MoveTowards(curveCorner, targetCorner, MaxStep(bendPerMetre * Mathf.Deg2Rad));   // CHANGED: new
+        curveDistance = Mathf.MoveTowards(curveDistance, targetDistance, MaxStep(lengthPerMetre));            // CHANGED: d instead of L
+        ApplyCurve();
     }
 
     // PER METRE (replaces the speeds): the most that may change this frame, at this rate per metre walked. 0 = off: all of it.
     float MaxStep(float perMetre) => perMetre > 0f ? perMetre * walked : float.PositiveInfinity;
 
-    void SetStraight(float length) => warp.SetCurve(length / MinArc, MinArc, side);
+    // CHANGED (replaces SetStraight): hands the curve as shown to the warp, with its four control points from the guide.
+    // They are worked out in the warp's level frame: you at the origin, u1 = forward = -z, x = right.
+    void ApplyCurve()
+    {
+        float theta = Mathf.Max(curveCorner, MinArc);              // the guide needs 0 < θ < 180°
+        float phi = Mathf.Min(Mathf.Abs(curveBend), theta);        // and 0 <= φ <= θ
+        if (phi < MinArc) phi = 0f;                                // straight
+        float turnSide = phi > 0f ? Mathf.Sign(curveBend) : side;
+        float d = curveDistance;
+        Vector3 u1 = new Vector3(0f, 0f, -1f);
+        Vector3 u2 = new Vector3(turnSide * Mathf.Sin(theta), 0f, -Mathf.Cos(theta));   // l2's direction: θ from u1, into the turn
+        ControlPoints(d * u1, u1, u2, d, theta, phi, out Vector3 b0, out Vector3 b1, out Vector3 b2, out Vector3 b3);   // I = d u1
+
+        // L = r φ for the warp (GUIDE related formulas), with r = |P1P2| / (2 sin(φ/2)) and |P1P2| = d sin θ / sin(θ - φ/2) from step 4.
+        // Straight, L = d: WarpCalculator gets the same tiny arc as before, so its L = r φ is d.
+        if (phi == 0f) warp.SetCurve(d / MinArc, MinArc, turnSide, b0, b1, b2, b3);
+        else warp.SetCurve(d * Mathf.Sin(theta) / Mathf.Sin(theta - phi / 2f) / (2f * Mathf.Sin(phi / 2f)), phi, turnSide, b0, b1, b2, b3);
+    }
+
+    // NEW: GUIDE (Summary, steps 4 to 6): the four control points from θ, φ, d, the corner I and the unit vectors u1 and u2.
+    // They hold in any coordinate system and for turns either way.
+    static void ControlPoints(Vector3 I, Vector3 u1, Vector3 u2, float d, float theta, float phi,
+                              out Vector3 b0, out Vector3 b1, out Vector3 b2, out Vector3 b3)
+    {
+        float sigma = Mathf.Sin(phi / 2f) / Mathf.Sin(theta - phi / 2f);                                // step 4: σ
+        float cosQuarter = Mathf.Cos(phi / 4f);
+        float eta = Mathf.Sin(theta) / (3f * cosQuarter * cosQuarter * Mathf.Sin(theta - phi / 2f));   // step 4: η
+        Vector3 T2 = (Mathf.Sin(theta - phi) * u1 + Mathf.Sin(phi) * u2) / Mathf.Sin(theta);            // step 5: T2
+        b0 = I - d * u1;                                                                                // step 6
+        b1 = I - (1f - eta) * d * u1;
+        b2 = I + sigma * d * u2 - eta * d * T2;
+        b3 = I + sigma * d * u2;
+    }
 
     // Distance along l1 to the wall at ±halfSize it is heading for, on one axis
     static float DistanceToWall(float coord, float dir, float halfSize) =>

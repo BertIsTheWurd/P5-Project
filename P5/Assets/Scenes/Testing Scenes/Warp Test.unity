@@ -2888,7 +2888,7 @@ MonoBehaviour:
   locationManager: {fileID: 1949677150}
   warp: {fileID: 1949677149}
   stepSize: 0.2
-  c2Distance: 1.25
+  c2Distance: 1.5
   bendPerMetre: 180
   lengthPerMetre: 3
   sideDeadZone: 10
