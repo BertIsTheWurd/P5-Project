@@ -11,6 +11,9 @@ using UnityEngine;
 //      amount for every metre you walk forward (bendPerMetre, lengthPerMetre). So the curve only reshapes
 //      while you walk: standing still or looking around changes nothing, and re-aiming l1 makes no jump.
 //      (Keep stepSize around 0.5: turning your head moves your eyes 10-20 cm, which a much smaller step reads as walking.)
+// NEW (curvatureGain): as you walk forward, the virtual world turns around your head by the curve's curvature
+//      (1/r radians per metre, against the turn). Following the curve then keeps your heading in the virtual world,
+//      so there you walk in a straight line.
 // Outside the play space (the curve-freezing zone) the curve keeps its last shape.
 // Beyond that zone, TwoOneTurnReset takes over.
 [DefaultExecutionOrder(-50)] // after LocationManager (-100), before WarpCalculator and WarpedMesh use the curve
@@ -36,6 +39,8 @@ public class PlaySpaceCurve : MonoBehaviour
     [SerializeField, Min(0f)] float lengthPerMetre = 3f;   // FIX: was 1
     [Tooltip("Degrees. Walking within this angle of straight at a wall keeps the side the curve already bends to, so sway can't flip it back and forth. 0 = off.")]
     [SerializeField, Range(0f, 45f)] float sideDeadZone = 10f;   // FIX: new
+    [Tooltip("Curvature gain: turns the virtual world around you by the curve's curvature as you walk forward (1/r radians per metre, against the turn), so that following the curve is walking straight in the virtual world. Off: the curve only bends what you see.")]
+    [SerializeField] bool curvatureGain = true;   // NEW
 
     const float MinArc = 1e-3f;       // radians: below this the curve counts as straight
     const float MinDistance = 0.05f;  // metres: keeps the curve finite when the player is right at the wall
@@ -51,6 +56,7 @@ public class PlaySpaceCurve : MonoBehaviour
     float curveBend, curveDistance = 1f, curveCorner = Mathf.PI / 2f;
     Vector3 frameDir;                 // NEW: the warp's direction as it is shown (play space), turning towards walkDir
     float furthest, walked;           // PER METRE: how far along l1 you have got since it was aimed, and the new ground covered this frame
+    float curvature;                  // NEW: 1/r of the curve as shown, + = it bends right (for the curvature gain)
 
     void Start()
     {
@@ -70,6 +76,18 @@ public class PlaySpaceCurve : MonoBehaviour
         if (!inside) wasOutside = true;
         else if (wasOutside) { wasOutside = false; hasL1 = false; lastStepPos = p; }   // back in: wait for a fresh step
 
+        // PER METRE: new ground covered along l1 this frame. Only getting further than before counts,
+        // so head sway and looking around, which move the head back and forth, change nothing.
+        // CHANGED: moved up from below the re-aim, so the step on the frame where l1 is re-aimed counts too.
+        float along = Vector3.Dot(p - lastStepPos, walkDir);
+        walked = Mathf.Max(0f, along - furthest);
+        furthest = Mathf.Max(furthest, along);
+
+        // NEW (curvature gain): turn the virtual world around your head against the curve's turn, by its curvature for
+        // every metre you walk forward. Not while the curve is frozen, so it never runs during the 2:1 reset.
+        if (curvatureGain && inside && hasL1 && walked > 0f)
+            rig.RotateAround(rig.TransformPoint(LocationManager.IRLPos), Vector3.up, -curvature * walked * Mathf.Rad2Deg);
+
         // Re-aim l1 every time the player has walked stepSize inside the play space
         if (inside && (p - lastStepPos).sqrMagnitude >= stepSize * stepSize)
         {
@@ -82,12 +100,6 @@ public class PlaySpaceCurve : MonoBehaviour
             if (!hasL1) frameDir = walkDir;
             CastL1(p, half);
         }
-
-        // PER METRE: new ground covered along l1 this frame. Only getting further than before counts,
-        // so head sway and looking around, which move the head back and forth, change nothing.
-        float along = Vector3.Dot(p - lastStepPos, walkDir);
-        walked = Mathf.Max(0f, along - furthest);
-        furthest = Mathf.Max(furthest, along);
 
         // The warp's frame follows the walking direction
         if (walkDir != Vector3.zero)
@@ -179,8 +191,17 @@ public class PlaySpaceCurve : MonoBehaviour
 
         // L = r φ for the warp (GUIDE related formulas), with r = |P1P2| / (2 sin(φ/2)) and |P1P2| = d sin θ / sin(θ - φ/2) from step 4.
         // Straight, L = d: WarpCalculator gets the same tiny arc as before, so its L = r φ is d.
-        if (phi == 0f) warp.SetCurve(d / MinArc, MinArc, turnSide, b0, b1, b2, b3);
-        else warp.SetCurve(d * Mathf.Sin(theta) / Mathf.Sin(theta - phi / 2f) / (2f * Mathf.Sin(phi / 2f)), phi, turnSide, b0, b1, b2, b3);
+        if (phi == 0f)
+        {
+            curvature = 0f;                                        // NEW
+            warp.SetCurve(d / MinArc, MinArc, turnSide, b0, b1, b2, b3);
+        }
+        else
+        {
+            float r = d * Mathf.Sin(theta) / Mathf.Sin(theta - phi / 2f) / (2f * Mathf.Sin(phi / 2f));
+            curvature = turnSide / r;                              // NEW: for the curvature gain
+            warp.SetCurve(r, phi, turnSide, b0, b1, b2, b3);
+        }
     }
 
     // NEW: GUIDE (Summary, steps 4 to 6): the four control points from θ, φ, d, the corner I and the unit vectors u1 and u2.

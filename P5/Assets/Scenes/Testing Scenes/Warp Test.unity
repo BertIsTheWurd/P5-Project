@@ -2820,6 +2820,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2707013070861903875, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
+      propertyPath: freezeZoneWidth
+      value: 0.25
+      objectReference: {fileID: 0}
     - target: {fileID: 6363199028930284736, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: m_Name
       value: Player
@@ -2887,11 +2891,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlaySpaceCurve
   locationManager: {fileID: 1949677150}
   warp: {fileID: 1949677149}
-  stepSize: 0.2
-  c2Distance: 1.5
-  bendPerMetre: 180
-  lengthPerMetre: 3
-  sideDeadZone: 10
+  stepSize: 0.25
+  c2Distance: 1.25
+  bendPerMetre: 300
+  lengthPerMetre: 4
+  sideDeadZone: 20
 --- !u!114 &1949677161
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2927,7 +2931,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1949677148}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b8a777abff84dcf46b11c15178196cc3, type: 3}
   m_Name: 
