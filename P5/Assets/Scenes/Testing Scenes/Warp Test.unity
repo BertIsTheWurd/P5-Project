@@ -2907,9 +2907,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlaySpaceCurve
   locationManager: {fileID: 1949677150}
   warp: {fileID: 1949677149}
-  stepSize: 0.25
+  stepSize: 0.5
   c2Distance: 1.5
-  turnPerMetre: 180
+  turnSpeed: 90
+  pointSpeed: 2
   sideDeadZone: 20
   curvatureGain: 1
 --- !u!114 &1949677161
