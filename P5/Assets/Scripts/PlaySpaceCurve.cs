@@ -1,10 +1,14 @@
 using UnityEngine;
 
 // Reshapes WarpCalculator's base curve every frame from where the player is in the play space.
-//   l1: a ray from the player along the direction they are walking, measured again every step (StepLength).
-//   l2: the wall l1 hits. The curve bends into the larger of the two angles l1 makes with l2
-//       (the way the walk already leans), faded in with smootherstep from S to C2:
-//       S is the play space centre, C2 is c2Distance from I along l1. Past C2 it is the full tangent arc.
+// MIDDLE-OUT (replaces l2 at the wall): the further you are from the middle of the play space (S),
+//      the harder the curve bends you back towards it.
+//   l1: a ray from the player along the direction they are walking, measured again every stepSize metres.
+//   l2: the line a quarter turn along the full-bend circle (radius R) towards the middle: R ahead of you,
+//       at right angles to l1, on the side of the middle. So d = R and θ = 90°, always.
+//   κ fades in with smootherstep from 0 in the middle to 1 at the walls (t = your distance from the middle
+//       as a fraction of the way to the wall). The curve's curvature is then κ / R: at the walls, the full-bend circle.
+//   R = fullBendRadius × half the play space's width (0.2 = h/5 = 0.35 m in a 3.5 m room).
 // CHANGED: built with bezier-smootherstep-guide (Summary): steps 1-3 give θ, d and φ (CastL1, ShapeCurve), and
 //      steps 4-6 give σ, η, T2 and the four control points B0..B3 (ControlPoints).
 // SPEED (replaces turnPerMetre): those are where the curve is heading, and the curve itself moves there over time,
@@ -14,11 +18,13 @@ using UnityEngine;
 //      B0 stays at you. When the new curve bends the other way, the curve first straightens, then bends the other way.
 //      It keeps moving until it gets there, also when you stand still.
 //      (Keep stepSize around 0.5: turning your head moves your eyes 10-20 cm, which a much smaller step reads as walking.)
-// STEP: the step is not constant: it grows with the curve's curvature, from stepSize where the curve is straight
-//      to twice stepSize where the curvature reaches 1 / c2Distance (a right-angle turn at C2) and beyond (StepLength).
+// STEP (taken out for now): the step is stepSize again, however strong the bend. A longer step at full bend
+//      noticed your turns later near the walls, where it matters most.
 // NEW (curvatureGain): as you walk forward, the virtual world turns around your head by the curve's curvature
 //      (1/r radians per metre, against the turn). Following the curve then keeps your heading in the virtual world,
 //      so there you walk in a straight line.
+// MIDDLE-OUT: following the curve, you turn with it. So between measurements walkDir, and the curve's direction,
+//      turn with it too, by the same turn the gain makes. On a tight loop the curve then keeps pointing where you go.
 // Outside the play space (the curve-freezing zone) the curve keeps its last shape.
 // Beyond that zone, TwoOneTurnReset takes over.
 [DefaultExecutionOrder(-50)] // after LocationManager (-100), before WarpCalculator and WarpedMesh use the curve
@@ -27,36 +33,34 @@ public class PlaySpaceCurve : MonoBehaviour
     public LocationManager locationManager;
     public WarpCalculator warp;
 
-    [Tooltip("Metres the player walks before their walking direction is measured again, where the curve is straight. It grows with the curve's curvature, up to twice this. The curve then turns towards the new direction.")]
+    [Tooltip("Metres the player walks before their walking direction is measured again. The curve then turns towards the new direction.")]
     [SerializeField, Min(0.05f)] float stepSize = 0.5f;
-    // FIX (tooltip): C2 has to lie between S and the wall, or there is no fade-in at all
-    [Tooltip("C2: distance from the wall, measured along l1, where the curve reaches its full bend. Keep it under half the play space (1.75 m for 3.5 m): further out, C2 is behind S, and the curve snaps to its full bend as you cross the middle.")]
-    [SerializeField, Min(0.01f)] float c2Distance = 1f;
+    // MIDDLE-OUT: replaces c2Distance and sideDeadZone
+    [Tooltip("R, the radius of the circle the curve bends you on at full bend (at the walls), as a fraction of half the play space's width: 0.2 = h/5 = 0.35 m in a 3.5 m room. Smaller: fewer resets and a stronger bend. Larger: a gentler bend and more resets.")]
+    [SerializeField, Range(0.05f, 0.5f)] float fullBendRadius = 0.2f;
     // SPEED: these two replace turnPerMetre
     [Tooltip("Degrees per second. How fast the curve turns around you towards the way you are walking. 0 = at once.")]
     [SerializeField, Min(0f)] float turnSpeed = 90f;
     [Tooltip("Metres per second. How fast the curve's control points move to where the guide puts them. They all arrive together: the one with the furthest to go moves at this speed. 0 = at once.")]
     [SerializeField, Min(0f)] float pointSpeed = 2f;
-    [Tooltip("Degrees. While l1 is within this angle of straight at a wall, the curve keeps the side it already bends to. 0 = off.")]
-    [SerializeField, Range(0f, 45f)] float sideDeadZone = 10f;   // FIX: new
     [Tooltip("Curvature gain: turns the virtual world around you by the curve's curvature as you walk forward (1/r radians per metre, against the turn), so that following the curve is walking straight in the virtual world. Off: the curve only bends what you see.")]
     [SerializeField] bool curvatureGain = true;   // NEW
 
     const float MinArc = 1e-3f;       // radians: below this the curve counts as straight
-    const float MinDistance = 0.05f;  // metres: keeps the curve finite when the player is right at the wall
 
     Transform rig;
     bool started, hasL1, wasOutside;
     Vector3 lastStepPos, walkDir;     // play space coordinates (rig-local, y = 0). walkDir is the way you walk, measured every step
-    int wallAxis;                     // the wall l1 hits: 0 = an x wall (x = ±half.x), 1 = a z wall (z = ±half.y)
-    float corner;                     // θ, the turn at the corner: cos θ = u1 · u2 (GUIDE wording)
+    float corner;                     // θ, the turn at the corner: cos θ = u1 · u2 (GUIDE wording). MIDDLE-OUT: always 90°
     float side = 1f;                  // +1 = the curve bends right, -1 = left
     Vector3 lastP, lastI;             // for the gizmo
     // SPEED: the curve as it is shown: its control points B1..B3 in the warp's level frame (B0 is you, at the origin)
     Vector3 shownB1, shownB2, shownB3;
     Vector3 frameDir;                 // NEW: the warp's direction (play space), the curve's. It turns towards walkDir
-    float furthest, walked;           // PER METRE: how far along walkDir you have got since it was measured, and the new ground covered this frame
-    float curvature;                  // NEW: how much the curve as shown turns per metre (1/r for the guide's arc), + = it bends right (for the curvature gain, and STEP: the step length)
+    Vector3 progress;                 // MIDDLE-OUT (replaces furthest): the furthest point you have got to, for walked
+    float walked;                     // PER METRE: the new ground covered along walkDir this frame
+    float stepWalked, stepTurn;       // MIDDLE-OUT: metres walked, and radians turned with the curve, since walkDir was measured
+    float curvature;                  // NEW: how much the curve as shown turns per metre (1/r for the guide's arc), + = it bends right (for the curvature gain)
 
     void Start()
     {
@@ -75,28 +79,47 @@ public class PlaySpaceCurve : MonoBehaviour
 
         if (!started) { lastStepPos = p; started = true; }
         if (!inside) wasOutside = true;
-        else if (wasOutside) { wasOutside = false; hasL1 = false; lastStepPos = p; }   // back in: wait for a fresh step
+        else if (wasOutside) { wasOutside = false; hasL1 = false; lastStepPos = p; stepWalked = 0f; stepTurn = 0f; }   // back in: wait for a fresh step
 
         // PER METRE: new ground covered along walkDir this frame. Only getting further than before counts,
         // so head sway and looking around, which move the head back and forth, change nothing.
         // CHANGED: moved up from below the re-aim, so the step on the frame where walkDir is measured counts too.
-        float along = Vector3.Dot(p - lastStepPos, walkDir);
-        walked = Mathf.Max(0f, along - furthest);
-        furthest = Mathf.Max(furthest, along);
+        // MIDDLE-OUT: measured from the furthest point you have got to, because walkDir now turns as you walk
+        walked = Mathf.Max(0f, Vector3.Dot(p - progress, walkDir));
+        if (walked > 0f) progress = p;
 
-        // NEW (curvature gain): turn the virtual world around your head against the curve's turn, by its curvature for
-        // every metre you walk forward. Not while the curve is frozen, so it never runs during the 2:1 reset.
-        if (curvatureGain && inside && hasL1 && walked > 0f)
-            rig.RotateAround(rig.TransformPoint(LocationManager.IRLPos), Vector3.up, -curvature * walked * Mathf.Rad2Deg);
-
-        // measure the walking direction every time the player has walked a step inside the play space
-        // STEP: the step grows with the curve's curvature (StepLength)
-        float step = StepLength();
-        if (inside && (p - lastStepPos).sqrMagnitude >= step * step)
+        // Not while the curve is frozen, so none of this runs during the 2:1 reset
+        if (inside && hasL1 && walked > 0f)
         {
-            walkDir = (p - lastStepPos).normalized;
+            stepWalked += walked;             // MIDDLE-OUT
+            // NEW (curvature gain): turn the virtual world around your head against the curve's turn, by its curvature for
+            // every metre you walk forward.
+            if (curvatureGain)
+            {
+                float turn = curvature * walked;
+                rig.RotateAround(rig.TransformPoint(LocationManager.IRLPos), Vector3.up, -turn * Mathf.Rad2Deg);
+                // MIDDLE-OUT: that is what makes you turn with the curve (you keep aiming at things), so walkDir and the
+                // curve's direction turn with it too, until walkDir is measured again
+                Quaternion withCurve = Quaternion.AngleAxis(turn * Mathf.Rad2Deg, Vector3.up);
+                walkDir = withCurve * walkDir;
+                frameDir = withCurve * frameDir;
+                stepTurn += turn;
+            }
+        }
+
+        // measure the walking direction every time the player has walked stepSize inside the play space
+        // MIDDLE-OUT: also after walking stepSize along a tight loop, where you may never get a whole step away
+        if (inside && ((p - lastStepPos).sqrMagnitude >= stepSize * stepSize || stepWalked >= stepSize))
+        {
+            // MIDDLE-OUT: on a curve, the chord points along the middle of the step, half the step's turn behind you.
+            // (After walking almost a whole loop the chord is too short to tell, and walkDir keeps its turn.)
+            Vector3 chord = p - lastStepPos;
+            if (chord.sqrMagnitude >= 0.25f * stepSize * stepSize)
+                walkDir = Quaternion.AngleAxis(0.5f * stepTurn * Mathf.Rad2Deg, Vector3.up) * chord.normalized;
             lastStepPos = p;
-            furthest = 0f;                    // PER METRE: the new walkDir starts here
+            progress = p;                     // PER METRE: the new walkDir starts here
+            stepWalked = 0f;
+            stepTurn = 0f;
             if (frameDir == Vector3.zero) frameDir = walkDir;   // the very first direction
             hasL1 = true;
         }
@@ -116,44 +139,36 @@ public class PlaySpaceCurve : MonoBehaviour
         if (inside && hasL1) ShapeCurve(p, half);
     }
 
-    // Finds l2 (the wall l1 hits), the angle θ between them, and the side to bend towards
-    void CastL1(Vector3 p, Vector2 half)
+    // Finds the side to bend towards, and the angle θ between l1 and l2.
+    // MIDDLE-OUT (replaces the wall): bend towards the middle of the play space. l2 is at right angles to l1, so θ = 90°.
+    void CastL1(Vector3 p, float kappa)
     {
-        wallAxis = DistanceToWall(p.x, walkDir.x, half.x) <= DistanceToWall(p.z, walkDir.z, half.y) ? 0 : 1;
-
-        // Of the two angles l1 makes with l2 at I, bend into the larger one:
-        // that is the wall direction the walk already leans towards.
-        Vector3 along = wallAxis == 0 ? Vector3.forward : Vector3.right;
-        float lean = Vector3.Dot(walkDir, along);
-        float leanSide = Mathf.Sign(Vector3.Cross(walkDir, along * Mathf.Sign(lean)).y);   // GUIDE: the side l1 leans towards
-        // l1 (FIX: within sideDeadZone of) straight at the wall: keep the previous side
-        if (Mathf.Abs(lean) > Mathf.Max(1e-3f, Mathf.Sin(sideDeadZone * Mathf.Deg2Rad)))
-            side = leanSide;                                                                // GUIDE: same value as before
-        // GUIDE: u1 = walkDir, and u2 runs along l2 away from I, towards the side the curve bends to.
-        // When the dead zone keeps the other side, that is the larger turn.
-        Vector3 u2 = side == leanSide ? along * Mathf.Sign(lean) : -along * Mathf.Sign(lean);
-        corner = Mathf.Atan2(Mathf.Abs(walkDir.x * u2.z - walkDir.z * u2.x), Vector3.Dot(walkDir, u2));   // CHANGED: GUIDE step 1, θ = atan2(|u1 × u2|, u1 · u2)
+        float middle = Vector3.Dot(-p, Vector3.Cross(Vector3.up, walkDir));   // + = the middle is to the right of l1
+        // Switch sides only once the middle is clearly on the other side (by more than R κ), so walking straight away
+        // from the middle doesn't flicker. In the middle κ = 0, and the curve is straight there anyway.
+        if (middle != 0f && Mathf.Sign(middle) != side && Mathf.Abs(middle) > BendRadius() * kappa)
+            side = Mathf.Sign(middle);
+        corner = Mathf.PI / 2f;           // GUIDE step 1: θ = atan2(|u1 × u2|, u1 · u2) = 90°, as u2 is at right angles to u1
     }
 
-    // The smootherstep fade-in (GUIDE steps 2 and 3): d, κ and φ for where you are on l1.
+    // The smootherstep fade-in (GUIDE steps 2 and 3): t, κ and φ for where you are.
     // SPEED: worked out every frame, along the way you walk, and the curve as shown moves towards it.
     void ShapeCurve(Vector3 p, Vector2 half)
     {
-        CastL1(p, half);
-        float d = Mathf.Max(wallAxis == 0 ? DistanceToWall(p.x, walkDir.x, half.x)
-                                          : DistanceToWall(p.z, walkDir.z, half.y), MinDistance);   // d = |IP1|
+        // MIDDLE-OUT (GUIDE step 2): t is your distance from the middle as a fraction of the way to the wall:
+        // 0 in the middle, 1 at the walls (more in the corners, clamped)
+        float t = Mathf.Clamp01(new Vector2(p.x / half.x, p.z / half.y).magnitude);
+        float kappa = Mathf.Min(1f, t * t * t * (t * (6f * t - 15f) + 10f));   // smootherstep κ(t), clamped to [0, 1]
+        CastL1(p, kappa);
+        float d = BendRadius();                                    // MIDDLE-OUT: d = |IP1| = R
         lastP = p;
         lastI = p + d * walkDir;                                   // I, where l1 meets l2
-        float d0 = lastI.magnitude;                                // d0 = |IS|, S = the play space centre
-        // GUIDE step 2: t comes from where you are, so d = d0 - t (d0 - d2) is the d measured above (d2 = c2Distance)
-        float t = Mathf.Clamp01((d0 - d) / Mathf.Max(d0 - c2Distance, 1e-3f));   // 0 at S, 1 at C2
-        float kappa = Mathf.Min(1f, t * t * t * (t * (6f * t - 15f) + 10f));   // smootherstep κ(t), clamped to [0, 1]
-        // CHANGED: Min(1, ...). Just before C2, float rounding can make κ 1.0000001, and √(1 - κ) below is then NaN
+        // CHANGED: Min(1, ...). At full bend, float rounding can make κ 1.0000001, and √(1 - κ) below is then NaN
         float phi = corner - 2f * Mathf.Asin(Mathf.Min(1f, Mathf.Sin(corner / 2f) * Mathf.Sqrt(1f - kappa)));   // GUIDE step 3: φ
 
         // SPEED (replaces the blend): the guide's control points for this curve (steps 4-6) are where the curve is heading.
         // If it bends the other way than the curve as shown, the curve heads for straight first. (Going straight across,
-        // the end of a tight curve would shrink to a point on the way, because the wall runs both ways from I.)
+        // the end of a tight curve would shrink to a point on the way, because l2 runs both ways from I.)
         float bend = side * phi;
         if (pointSpeed > 0f && bend * curvature < 0f) bend = 0f;
         GuideCurve(corner, bend, d, out Vector3 b1, out Vector3 b2, out Vector3 b3);
@@ -171,10 +186,8 @@ public class PlaySpaceCurve : MonoBehaviour
     // SPEED (replaces the per-metre rate): the most that may change this frame, at this speed per second. 0 = off: all of it.
     float MaxStep(float perSecond) => perSecond > 0f ? perSecond * Time.deltaTime : float.PositiveInfinity;
 
-    // STEP: how far you walk before the walking direction is measured again. It reads the curvature of the curve as shown
-    // (worked out every frame in ApplyCurve): stepSize when straight, growing to twice stepSize at 1 / c2Distance
-    // (the guide's full arc for a right-angle turn, at C2), and no more than that closer to the wall.
-    float StepLength() => stepSize * (1f + Mathf.Min(1f, Mathf.Abs(curvature) * c2Distance));
+    // MIDDLE-OUT: R, the radius of the full-bend circle: fullBendRadius × half the play space's width (its narrower side)
+    float BendRadius() => fullBendRadius * 0.5f * Mathf.Min(LocationManager.playSpace.x, LocationManager.playSpace.y);
 
     // SPEED (was the first half of ApplyCurve): the guide's control points for θ, φ (signed: + = right) and d,
     // worked out in the warp's level frame: you at the origin, u1 = forward = -z, x = right. B0 is you.
@@ -236,13 +249,9 @@ public class PlaySpaceCurve : MonoBehaviour
         b3 = I + sigma * d * u2;
     }
 
-    // Distance along l1 to the wall at ±halfSize it is heading for, on one axis
-    static float DistanceToWall(float coord, float dir, float halfSize) =>
-        dir > 1e-6f ? (halfSize - coord) / dir : dir < -1e-6f ? (-halfSize - coord) / dir : float.PositiveInfinity;
-
     static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
 
-    // l1 from the player to I (white), I (red) and C2 (magenta), on the play space floor.
+    // l1 from the player to I (white), I (red) and l2 (magenta), on the play space floor.
     // SPEED: this is where the curve is heading, so it moves on at once; WarpCalculator's yellow curve follows it.
     void OnDrawGizmos()
     {
@@ -251,8 +260,10 @@ public class PlaySpaceCurve : MonoBehaviour
         Gizmos.DrawLine(rig.TransformPoint(lastP), rig.TransformPoint(lastI));
         Gizmos.color = Color.red;
         Gizmos.DrawSphere(rig.TransformPoint(lastI), 0.05f);
+        // MIDDLE-OUT (replaces the C2 sphere): l2, from I towards the side the curve bends to, R long
         Gizmos.color = Color.magenta;
-        Gizmos.DrawSphere(rig.TransformPoint(lastI - c2Distance * walkDir), 0.05f);
+        Vector3 u2 = side * Vector3.Cross(Vector3.up, walkDir);
+        Gizmos.DrawLine(rig.TransformPoint(lastI), rig.TransformPoint(lastI + BendRadius() * u2));
     }
 }
  

@@ -25,15 +25,16 @@ public class CurveLogger : MonoBehaviour
     static readonly (string name, Kind kind)[] CurveFields =
     {
         ("hasL1", Kind.Bool), ("walkDir", Kind.XZ), ("frameDir", Kind.XZ), ("lastStepPos", Kind.XZ),
-        ("furthest", Kind.Float), ("walked", Kind.Float), ("wallAxis", Kind.Int), ("corner", Kind.Float),
-        ("side", Kind.Float), ("curveBend", Kind.Float), ("curveLength", Kind.Float), ("lastP", Kind.XZ), ("lastI", Kind.XZ)
+        ("progress", Kind.XZ), ("walked", Kind.Float), ("stepWalked", Kind.Float), ("stepTurn", Kind.Float), ("corner", Kind.Float),
+        ("side", Kind.Float), ("curvature", Kind.Float), ("lastP", Kind.XZ), ("lastI", Kind.XZ)
     };
-    static readonly string[] CurveSettings = { "stepSize", "c2Distance", "bendPerMetre", "lengthPerMetre", "sideDeadZone" };
+    static readonly string[] CurveSettings = { "stepSize", "fullBendRadius", "turnSpeed", "pointSpeed", "curvatureGain" };
     static readonly string[] WarpSettings = { "perspectiveCount", "weightExponent", "verticalBend", "verticalRadius", "verticalArchAngle", "bendStartDistance" };
     const BindingFlags AnyField = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
     FieldInfo[] curveInfo;
-    FieldInfo archAngleInfo, turnSideInfo;
+    FieldInfo archAngleInfo, turnSideInfo, bezierInfo;
+    PropertyInfo[] pointInfo;   // p_1, p_2 and p_3 of WarpCalculator's baseBezier (p_0 is always you, at the origin)
     StreamWriter writer;
     readonly StringBuilder line = new StringBuilder(1024);
     float nextFlush;
@@ -55,6 +56,9 @@ public class CurveLogger : MonoBehaviour
         for (int i = 0; i < CurveFields.Length; i++) curveInfo[i] = typeof(PlaySpaceCurve).GetField(CurveFields[i].name, AnyField);
         archAngleInfo = typeof(WarpCalculator).GetField("circularArchAngle", AnyField);
         turnSideInfo = typeof(WarpCalculator).GetField("turnSide", AnyField);
+        bezierInfo = typeof(WarpCalculator).GetField("baseBezier", AnyField);
+        if (bezierInfo != null)
+            pointInfo = new[] { bezierInfo.FieldType.GetProperty("p_1"), bezierInfo.FieldType.GetProperty("p_2"), bezierInfo.FieldType.GetProperty("p_3") };
 
         string root = Application.isEditor ? Path.GetDirectoryName(Application.dataPath) : Application.persistentDataPath;
         string folder = Path.Combine(root, folderName);
@@ -85,7 +89,7 @@ public class CurveLogger : MonoBehaviour
             if (f.kind == Kind.XZ) line.Append(',').Append(f.name).Append("_x,").Append(f.name).Append("_z");
             else line.Append(',').Append(f.name);
         }
-        line.Append(",r,arcDeg,turnSide,L,warpDir_x,warpDir_z,m00,m02,m03,m13,m20,m22,m23");
+        line.Append(",r,arcDeg,turnSide,L,warpDir_x,warpDir_z,m00,m02,m03,m13,m20,m22,m23,b1_x,b1_z,b2_x,b2_z,b3_x,b3_z");
         writer.WriteLine(line.ToString());
     }
 
@@ -123,6 +127,13 @@ public class CurveLogger : MonoBehaviour
         Add(warp.walkDirection.x); Add(warp.walkDirection.z);
         Matrix4x4 m = warp.levelToWorld;
         Add(m.m00); Add(m.m02); Add(m.m03); Add(m.m13); Add(m.m20); Add(m.m22); Add(m.m23);
+        // the control points the warp uses, in its level frame (x = right, -z = forward)
+        object bezier = bezierInfo != null ? bezierInfo.GetValue(warp) : null;
+        for (int i = 0; i < 3; i++)
+        {
+            if (bezier != null && pointInfo[i] != null && pointInfo[i].GetValue(bezier) is Vector3 b) { Add(b.x); Add(b.z); }
+            else Empty(2);
+        }
 
         line.Remove(0, 1);   // the leading comma
         writer.WriteLine(line.ToString());
@@ -151,3 +162,4 @@ public class CurveLogger : MonoBehaviour
     void Add(int n) => line.Append(',').Append(n.ToString(CultureInfo.InvariantCulture));
     void Empty(int count) { for (int i = 0; i < count; i++) line.Append(','); }
 }
+ 
