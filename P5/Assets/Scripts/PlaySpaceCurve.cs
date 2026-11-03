@@ -6,8 +6,9 @@ using UnityEngine;
 //   l1: a ray from the player along the direction they are walking, measured again every stepSize metres.
 //   l2: the line a quarter turn along the full-bend circle (radius R) towards the middle: R ahead of you,
 //       at right angles to l1, on the side of the middle. So d = R and θ = 90°, always.
-//   κ fades in with smootherstep from 0 in the middle to 1 at the walls (t = your distance from the middle
-//       as a fraction of the way to the wall). The curve's curvature is then κ / R: at the walls, the full-bend circle.
+//   κ fades in from 0 in the middle to 1 at the walls (t = your distance from the middle as a fraction of the way
+//       to the wall), with the profile chosen in fadeIn (PROFILE; smootherstep as in the guide, by default).
+//       The curve's curvature is then κ / R: at the walls, the full-bend circle.
 //   R = fullBendRadius × half the play space's width (0.2 = h/5 = 0.35 m in a 3.5 m room).
 // CHANGED: built with bezier-smootherstep-guide (Summary): steps 1-3 give θ, d and φ (CastL1, ShapeCurve), and
 //      steps 4-6 give σ, η, T2 and the four control points B0..B3 (ControlPoints).
@@ -38,6 +39,10 @@ public class PlaySpaceCurve : MonoBehaviour
     // MIDDLE-OUT: replaces c2Distance and sideDeadZone
     [Tooltip("R, the radius of the circle the curve bends you on at full bend (at the walls), as a fraction of half the play space's width: 0.2 = h/5 = 0.35 m in a 3.5 m room. Smaller: fewer resets and a stronger bend. Larger: a gentler bend and more resets.")]
     [SerializeField, Range(0.05f, 0.5f)] float fullBendRadius = 0.2f;
+    // PROFILE: the fade-in profiles from bezier-fade-in-profiles, one at a time
+    public enum FadeIn { LinearAngle, Smootherstep, ExponentialStep }
+    [Tooltip("How the bend fades in from the middle (t = 0) to the walls (t = 1). Linear Angle: the curve's turn φ grows evenly with t. Smootherstep: 6t⁵ − 15t⁴ + 10t³, as in the guide. Exponential Step: e^(−1/t) / (e^(−1/t) + e^(−1/(1−t))), the smoothest start and finish.")]
+    [SerializeField] FadeIn fadeIn = FadeIn.Smootherstep;
     // SPEED: these two replace turnPerMetre
     [Tooltip("Degrees per second. How fast the curve turns around you towards the way you are walking. 0 = at once.")]
     [SerializeField, Min(0f)] float turnSpeed = 90f;
@@ -51,7 +56,7 @@ public class PlaySpaceCurve : MonoBehaviour
     Transform rig;
     bool started, hasL1, wasOutside;
     Vector3 lastStepPos, walkDir;     // play space coordinates (rig-local, y = 0). walkDir is the way you walk, measured every step
-    float corner;                     // θ, the turn at the corner: cos θ = u1 · u2 (GUIDE wording). MIDDLE-OUT: always 90°
+    float corner = Mathf.PI / 2f;     // θ, the turn at the corner: cos θ = u1 · u2 (GUIDE wording). MIDDLE-OUT: always 90°
     float side = 1f;                  // +1 = the curve bends right, -1 = left
     Vector3 lastP, lastI;             // for the gizmo
     // SPEED: the curve as it is shown: its control points B1..B3 in the warp's level frame (B0 is you, at the origin)
@@ -151,19 +156,18 @@ public class PlaySpaceCurve : MonoBehaviour
         corner = Mathf.PI / 2f;           // GUIDE step 1: θ = atan2(|u1 × u2|, u1 · u2) = 90°, as u2 is at right angles to u1
     }
 
-    // The smootherstep fade-in (GUIDE steps 2 and 3): t, κ and φ for where you are.
+    // The fade-in (GUIDE steps 2 and 3): t, κ and φ for where you are.
     // SPEED: worked out every frame, along the way you walk, and the curve as shown moves towards it.
     void ShapeCurve(Vector3 p, Vector2 half)
     {
         // MIDDLE-OUT (GUIDE step 2): t is your distance from the middle as a fraction of the way to the wall:
         // 0 in the middle, 1 at the walls (more in the corners, clamped)
         float t = Mathf.Clamp01(new Vector2(p.x / half.x, p.z / half.y).magnitude);
-        float kappa = Mathf.Min(1f, t * t * t * (t * (6f * t - 15f) + 10f));   // smootherstep κ(t), clamped to [0, 1]
+        float kappa = Kappa(t);                                    // PROFILE: κ(t) for the chosen fade-in
         CastL1(p, kappa);
         float d = BendRadius();                                    // MIDDLE-OUT: d = |IP1| = R
         lastP = p;
         lastI = p + d * walkDir;                                   // I, where l1 meets l2
-        // CHANGED: Min(1, ...). At full bend, float rounding can make κ 1.0000001, and √(1 - κ) below is then NaN
         float phi = corner - 2f * Mathf.Asin(Mathf.Min(1f, Mathf.Sin(corner / 2f) * Mathf.Sqrt(1f - kappa)));   // GUIDE step 3: φ
 
         // SPEED (replaces the blend): the guide's control points for this curve (steps 4-6) are where the curve is heading.
@@ -188,6 +192,24 @@ public class PlaySpaceCurve : MonoBehaviour
 
     // MIDDLE-OUT: R, the radius of the full-bend circle: fullBendRadius × half the play space's width (its narrower side)
     float BendRadius() => fullBendRadius * 0.5f * Mathf.Min(LocationManager.playSpace.x, LocationManager.playSpace.y);
+
+    // PROFILE: κ(t), the share of the full bend at t (0 in the middle, 1 at the walls), for the chosen fade-in
+    // (bezier-fade-in-profiles). GUIDE step 3 then turns κ into φ the same way for all of them.
+    float Kappa(float t)
+    {
+        switch (fadeIn)
+        {
+            case FadeIn.LinearAngle:      // φ = θ t, so κ = (cos θ(1 − t) − cos θ) / (1 − cos θ). With θ = 90° that is sin(90° t)
+                return (Mathf.Cos(corner * (1f - t)) - Mathf.Cos(corner)) / (1f - Mathf.Cos(corner));
+            case FadeIn.ExponentialStep:  // e^(−1/t) / (e^(−1/t) + e^(−1/(1 − t))), written as 1 / (1 + e^(1/t − 1/(1 − t)))
+                if (t <= 0f) return 0f;
+                if (t >= 1f) return 1f;
+                return 1f / (1f + Mathf.Exp(1f / t - 1f / (1f - t)));
+            default:                      // Smootherstep, as in the guide: 6t⁵ − 15t⁴ + 10t³
+                // CHANGED: Min(1, ...). At full bend, float rounding can make κ 1.0000001, and √(1 − κ) in step 3 is then NaN
+                return Mathf.Min(1f, t * t * t * (t * (6f * t - 15f) + 10f));
+        }
+    }
 
     // SPEED (was the first half of ApplyCurve): the guide's control points for θ, φ (signed: + = right) and d,
     // worked out in the warp's level frame: you at the origin, u1 = forward = -z, x = right. B0 is you.
