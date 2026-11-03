@@ -299,7 +299,6 @@ MonoBehaviour:
   onResetCompleted:
     m_PersistentCalls:
       m_Calls: []
-  tracker: {fileID: 3222055190719931772}
 --- !u!1 &97943372034584403
 GameObject:
   m_ObjectHideFlags: 0
@@ -2372,12 +2371,10 @@ GameObject:
   - component: {fileID: 1799394376380684915}
   - component: {fileID: 2707013070861903875}
   - component: {fileID: 8877820364962276800}
-  - component: {fileID: 6980219665261696464}
-  - component: {fileID: 2308620614475012034}
-  - component: {fileID: 4995703451799065756}
-  - component: {fileID: 7877087875014786327}
+  - component: {fileID: 401714059043694320}
+  - component: {fileID: 7610941292858991420}
+  - component: {fileID: 2008546370863074341}
   - component: {fileID: 4314470584865567513}
-  - component: {fileID: 3222055190719931772}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -2648,7 +2645,7 @@ MonoBehaviour:
   - 1
   - 2.9142132
   weightSum: 11.999999
---- !u!114 &6980219665261696464
+--- !u!114 &401714059043694320
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2662,13 +2659,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlaySpaceCurve
   locationManager: {fileID: 2707013070861903875}
   warp: {fileID: 8877820364962276800}
-  stepSize: 0.25
-  c2Distance: 1.5
+  stepSize: 0.5
+  fullBendRadius: 0.2
+  fadeIn: 1
   turnSpeed: 90
   pointSpeed: 2
-  sideDeadZone: 20
   curvatureGain: 1
---- !u!114 &2308620614475012034
+--- !u!114 &7610941292858991420
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2680,12 +2677,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b8a777abff84dcf46b11c15178196cc3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CurveLogger
-  curve: {fileID: 6980219665261696464}
+  curve: {fileID: 401714059043694320}
   warp: {fileID: 8877820364962276800}
   locationManager: {fileID: 2707013070861903875}
-  turnReset: {fileID: 0}
+  turnReset: {fileID: 2008546370863074341}
   folderName: CurveLogs
---- !u!114 &4995703451799065756
+--- !u!114 &2008546370863074341
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2694,34 +2691,25 @@ MonoBehaviour:
   m_GameObject: {fileID: 6363199028930284736}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 98d4e56951b568846a28f4e67fbdeab6, type: 3}
+  m_Script: {fileID: 11500000, guid: acaba903654d64ddfa2d1f5b65c60702, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlaySpaceCurve
+  m_EditorClassIdentifier: Assembly-CSharp::TwoOneTurnReset
   locationManager: {fileID: 2707013070861903875}
-  warp: {fileID: 8877820364962276800}
-  stepSize: 0.25
-  c2Distance: 1.25
-  turnSpeed: 90
-  pointSpeed: 2
-  sideDeadZone: 10
-  curvatureGain: 1
---- !u!114 &7877087875014786327
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6363199028930284736}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b8a777abff84dcf46b11c15178196cc3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CurveLogger
-  curve: {fileID: 4995703451799065756}
-  warp: {fileID: 8877820364962276800}
-  locationManager: {fileID: 2707013070861903875}
-  turnReset: {fileID: 0}
-  folderName: CurveLogs
+  boundaryThreshold: 0
+  minOutwardSpeed: 0.1
+  maxFacingAngle: 60
+  physicalTurn: 180
+  virtualTurn: 360
+  easing: 1
+  smoothingTime: 0.1
+  prompt: {fileID: 0}
+  backingUpWarning: {fileID: 0}
+  onResetStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  onResetCompleted:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!114 &4314470584865567513
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2761,24 +2749,6 @@ MonoBehaviour:
   rotationGainDeg: 0
   curvatureGainDeg: 0
   injectedRotationDeg: 0
---- !u!114 &3222055190719931772
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6363199028930284736}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4efff7da65efc924ca14774cfa2f80ba, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DataTracker
-  logInterval: 0.5
-  delimiter: ','
-  folderName: DataLogs
-  fileName: DataLog
-  eventFileName: EventLog
-  logToConsole: 0
 --- !u!1 &6759913613734621951
 GameObject:
   m_ObjectHideFlags: 0

@@ -2780,6 +2780,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 401714059043694320, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
+      propertyPath: curvatureGain
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2048265996183407559, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.06
@@ -2820,143 +2824,15 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2707013070861903875, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: freezeZoneWidth
-      value: 0.25
-      objectReference: {fileID: 0}
-    - target: {fileID: 3840966927584817360, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0.01
-      objectReference: {fileID: 0}
-    - target: {fileID: 3840966927584817360, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -0.19
-      objectReference: {fileID: 0}
     - target: {fileID: 6363199028930284736, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
-    - target: {fileID: 8614435762079227122, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: easing
-      value: 0.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 8877820364962276800, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: weightExponent
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 8877820364962276800, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: levelToWorld.e03
-      value: 0.07
-      objectReference: {fileID: 0}
-    - target: {fileID: 8877820364962276800, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: levelToWorld.e23
-      value: -3.52
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 6363199028930284736, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      insertIndex: 10
-      addedObject: {fileID: 1949677151}
-    - targetCorrespondingSourceObject: {fileID: 6363199028930284736, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      insertIndex: 11
-      addedObject: {fileID: 1949677162}
-    - targetCorrespondingSourceObject: {fileID: 6363199028930284736, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      insertIndex: 12
-      addedObject: {fileID: 1949677161}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
---- !u!1 &1949677148 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 6363199028930284736, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-  m_PrefabInstance: {fileID: 1949677147}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1949677149 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8877820364962276800, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-  m_PrefabInstance: {fileID: 1949677147}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1949677148}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d55eacc8e7aa2b44095e994ee4a9d731, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpCalculator
---- !u!114 &1949677150 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2707013070861903875, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-  m_PrefabInstance: {fileID: 1949677147}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1949677148}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4cd5c82dc57253246811978e9f19451d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LocationManager
---- !u!114 &1949677151
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1949677148}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 98d4e56951b568846a28f4e67fbdeab6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlaySpaceCurve
-  locationManager: {fileID: 1949677150}
-  warp: {fileID: 1949677149}
-  stepSize: 0.25
-  c2Distance: 1.5
-  turnPerMetre: 180
-  sideDeadZone: 20
-  curvatureGain: 1
---- !u!114 &1949677161
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1949677148}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: acaba903654d64ddfa2d1f5b65c60702, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TwoOneTurnReset
-  locationManager: {fileID: 1949677150}
-  boundaryThreshold: 0
-  minOutwardSpeed: 0.1
-  maxFacingAngle: 60
-  physicalTurn: 180
-  virtualTurn: 360
-  easing: 1
-  smoothingTime: 0.1
-  prompt: {fileID: 0}
-  backingUpWarning: {fileID: 0}
-  onResetStarted:
-    m_PersistentCalls:
-      m_Calls: []
-  onResetCompleted:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!114 &1949677162
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1949677148}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b8a777abff84dcf46b11c15178196cc3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CurveLogger
-  curve: {fileID: 1949677151}
-  warp: {fileID: 1949677149}
-  locationManager: {fileID: 1949677150}
-  turnReset: {fileID: 1949677161}
-  folderName: CurveLogs
 --- !u!1 &1971562081
 GameObject:
   m_ObjectHideFlags: 0
