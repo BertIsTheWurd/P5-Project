@@ -2781,6 +2781,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 401714059043694320, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
+      propertyPath: fadeIn
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 401714059043694320, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: curvatureGain
       value: 1
       objectReference: {fileID: 0}

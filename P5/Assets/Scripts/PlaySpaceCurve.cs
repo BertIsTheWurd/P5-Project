@@ -40,8 +40,8 @@ public class PlaySpaceCurve : MonoBehaviour
     [Tooltip("R, the radius of the circle the curve bends you on at full bend (at the walls), as a fraction of half the play space's width: 0.2 = h/5 = 0.35 m in a 3.5 m room. Smaller: fewer resets and a stronger bend. Larger: a gentler bend and more resets.")]
     [SerializeField, Range(0.05f, 0.5f)] float fullBendRadius = 0.2f;
     // PROFILE: the fade-in profiles from bezier-fade-in-profiles, one at a time
-    public enum FadeIn { LinearAngle, Smootherstep, ExponentialStep }
-    [Tooltip("How the bend fades in from the middle (t = 0) to the walls (t = 1). Linear Angle: the curve's turn φ grows evenly with t. Smootherstep: 6t⁵ − 15t⁴ + 10t³, as in the guide. Exponential Step: e^(−1/t) / (e^(−1/t) + e^(−1/(1−t))), the smoothest start and finish.")]
+    public enum FadeIn { LinearAngle, Smootherstep, ExponentialStep, WallBand }   // PROFILE: + Wall Band
+    [Tooltip("How the bend fades in from the middle (t = 0) to the walls (t = 1). Linear Angle: the curve's turn φ grows evenly with t. Smootherstep: 6t⁵ − 15t⁴ + 10t³, as in the guide. Exponential Step: e^(−1/t) / (e^(−1/t) + e^(−1/(1−t))), the smoothest start and finish. Wall Band: straight until 3R from the wall, full bend from R from the wall, smootherstep in between.")]
     [SerializeField] FadeIn fadeIn = FadeIn.Smootherstep;
     // SPEED: these two replace turnPerMetre
     [Tooltip("Degrees per second. How fast the curve turns around you towards the way you are walking. 0 = at once.")]
@@ -205,11 +205,17 @@ public class PlaySpaceCurve : MonoBehaviour
                 if (t <= 0f) return 0f;
                 if (t >= 1f) return 1f;
                 return 1f / (1f + Mathf.Exp(1f / t - 1f / (1f - t)));
+            case FadeIn.WallBand:         // PROFILE: straight until 3R from the wall, full bend from R from the wall, smootherstep in between.
+                                          // In t (R / h = fullBendRadius): from t = 1 − 3 fullBendRadius to t = 1 − fullBendRadius
+                return Smootherstep(Mathf.InverseLerp(Mathf.Max(0f, 1f - 3f * fullBendRadius), 1f - fullBendRadius, t));
             default:                      // Smootherstep, as in the guide: 6t⁵ − 15t⁴ + 10t³
-                // CHANGED: Min(1, ...). At full bend, float rounding can make κ 1.0000001, and √(1 − κ) in step 3 is then NaN
-                return Mathf.Min(1f, t * t * t * (t * (6f * t - 15f) + 10f));
+                return Smootherstep(t);
         }
     }
+
+    // PROFILE: smootherstep, 6u⁵ − 15u⁴ + 10u³ (GUIDE step 2), for Smootherstep and Wall Band
+    // CHANGED: Min(1, ...). At full bend, float rounding can make κ 1.0000001, and √(1 − κ) in step 3 is then NaN
+    static float Smootherstep(float u) => Mathf.Min(1f, u * u * u * (u * (6f * u - 15f) + 10f));
 
     // SPEED (was the first half of ApplyCurve): the guide's control points for θ, φ (signed: + = right) and d,
     // worked out in the warp's level frame: you at the origin, u1 = forward = -z, x = right. B0 is you.
