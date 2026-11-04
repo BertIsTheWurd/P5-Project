@@ -45,7 +45,7 @@ public class WarpedMesh : MonoBehaviour
         if (meshFilter != null && meshFilter.sharedMesh != null)
         {
             Bounds b = meshFilter.sharedMesh.bounds;   // local space, unwarped
-            b.Expand(2f * boundsMargin);               // Expand adds to the full size, so 2x = margin on each side
+            b.Expand(4f * boundsMargin);               // Expand adds to the full size, so 2x = margin on each side
             renderer.localBounds = b;                  // overrides the culling bounds only, the mesh asset is untouched
         }
     }
