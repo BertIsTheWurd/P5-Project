@@ -55900,15 +55900,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2048265996183407559, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 13.36
       objectReference: {fileID: 0}
     - target: {fileID: 2048265996183407559, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.599
+      value: 9.42
       objectReference: {fileID: 0}
     - target: {fileID: 2048265996183407559, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 42.98
       objectReference: {fileID: 0}
     - target: {fileID: 2048265996183407559, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: m_LocalRotation.w
@@ -55938,6 +55938,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2707013070861903875, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
+      propertyPath: playSpaceSize.x
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2707013070861903875, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
+      propertyPath: playSpaceSize.y
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 6363199028930284736, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: m_Name
       value: Player
@@ -55952,11 +55960,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8877820364962276800, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: levelToWorld.e03
-      value: -0.19000003
+      value: 13.17
       objectReference: {fileID: 0}
     - target: {fileID: 8877820364962276800, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: levelToWorld.e13
-      value: 1.7166
+      value: 10.3776
       objectReference: {fileID: 0}
     - target: {fileID: 8877820364962276800, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: levelToWorld.e20
@@ -55968,109 +55976,13 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8877820364962276800, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: levelToWorld.e23
-      value: -0.009999976
-      objectReference: {fileID: 0}
-    - target: {fileID: 8877820364962276800, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: previewWarpInEditMode
-      value: 0
+      value: 42.97
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 6363199028930284736, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1464505224}
-    - targetCorrespondingSourceObject: {fileID: 6363199028930284736, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1464505223}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
---- !u!1 &1464505222 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 6363199028930284736, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-  m_PrefabInstance: {fileID: 1464505221}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1464505223
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1464505222}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 53aff09dee70a684ea1ca5b25b9e8f0f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PosGainCalculator
-  rotationGain: 0
-  translationGain: 0
-  curvatureGain: 0
-  steeringTarget: 0
-  playSpaceCenterLocal: {x: 0, y: 0, z: 0}
-  orbitRadius: 1
-  orbitLookAheadDeg: 60
-  minRotGain: -0.2
-  maxRotGain: 0.49
-  rotationGainCapDegPerSec: 30
-  rotationThreshold: 1.5
-  translationMode: 0
-  constantTranslationGain: 1.2
-  minTranslationGain: 0.86
-  maxTranslationGain: 1.26
-  curvatureRadius: 7.5
-  curvatureGainCapDegPerSec: 15
-  onlyAlongWarpBend: 1
-  warpBendSign: 1
-  movementThreshold: 0.2
-  distanceThresholdForDampening: 1.25
-  bearingThresholdForDampening: 45
-  smoothingFactor: 0.125
-  translationGainShift: {x: 0, y: 0, z: 0}
-  rotationGainDeg: 0
-  curvatureGainDeg: 0
-  injectedRotationDeg: 0
---- !u!114 &1464505224
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1464505222}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d55eacc8e7aa2b44095e994ee4a9d731, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WarpCalculator
-  r: 10
-  circularArchAngle: 90
-  perspectiveCount: 8
-  verticalBend: 1
-  verticalRadius: 100
-  verticalArchAngle: 45
-  bendStartDistance: 30
-  cam: {fileID: 0}
-  levelToWorld:
-    e00: 0
-    e01: 0
-    e02: 0
-    e03: 0
-    e10: 0
-    e11: 0
-    e12: 0
-    e13: 0
-    e20: 0
-    e21: 0
-    e22: 0
-    e23: 0
-    e30: 0
-    e31: 0
-    e32: 0
-    e33: 0
-  previewWarpInEditMode: 1
-  weightExponent: 2
-  perspectiveDirections: []
-  perspectiveWeights: []
-  weightSum: 0
 --- !u!1 &1583738530
 GameObject:
   m_ObjectHideFlags: 0
