@@ -30,6 +30,7 @@ public class TwoOneTurnReset : MonoBehaviour
     public GameObject backingUpWarning;
 
     public UnityEvent onResetStarted, onResetCompleted;
+    public DataTracker tracker;
 
     public bool IsResetting { get; private set; }
     public float Progress { get; private set; }   // 0..1, for a progress ring etc.
@@ -116,6 +117,7 @@ public class TwoOneTurnReset : MonoBehaviour
         if (backingUpWarning) backingUpWarning.SetActive(false);
         if (prompt) prompt.SetActive(true);
         onResetStarted?.Invoke();
+        tracker.TrackStartReset();
     }
 
     void TickReset(float yaw, float dt)
@@ -149,5 +151,6 @@ public class TwoOneTurnReset : MonoBehaviour
         IsResetting = false;
         if (prompt) prompt.SetActive(false);
         onResetCompleted?.Invoke();
+        tracker.TrackEndReset();
     }
 }
