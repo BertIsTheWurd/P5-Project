@@ -50,6 +50,10 @@ public class PosGainCalculator : MonoBehaviour
         cam = transform.Find("Camera Offset/Main Camera");
     }
 
+    // Virtual metres per metre walked forward in the room (1 with the gains off). PlaySpaceCurve draws its curve this much
+    // larger, so the bend you see matches the turn you walk.
+    public float VirtualPerMetre => enabled ? translationGain : 1f;
+
     // Curvature and translation gain for the new ground you covered walking forward this frame. Called by PlaySpaceCurve.
     // walked: metres along walkDir. curvature: how much the curve turns per metre (+ = right).
     // walkDir: the way you walk, in play space coordinates (rig-local, y = 0).

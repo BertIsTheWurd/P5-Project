@@ -30,7 +30,7 @@ public class CurveLogger : MonoBehaviour
         ("progress", Kind.XZ), ("walked", Kind.Float), ("stepWalked", Kind.Float), ("stepTurn", Kind.Float), ("corner", Kind.Float),
         ("side", Kind.Float), ("curvature", Kind.Float), ("lastP", Kind.XZ), ("lastI", Kind.XZ)
     };
-    static readonly string[] CurveSettings = { "stepSize", "fullBendRadius", "fadeIn", "turnSpeed", "pointSpeed" };
+    static readonly string[] CurveSettings = { "stepSize", "fullBendRadius", "fadeIn", "turnSpeed", "pointSpeed", "headingFade" };
     static readonly string[] GainSettings = { "curvatureGain", "translationGain", "rotationGain" };
     static readonly string[] WarpSettings = { "perspectiveCount", "weightExponent", "verticalBend", "verticalRadius", "verticalArchAngle", "bendStartDistance" };
     const BindingFlags AnyField = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
