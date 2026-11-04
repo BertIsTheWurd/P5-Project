@@ -299,6 +299,7 @@ MonoBehaviour:
   onResetCompleted:
     m_PersistentCalls:
       m_Calls: []
+  tracker: {fileID: 0}
 --- !u!1 &97943372034584403
 GameObject:
   m_ObjectHideFlags: 0
@@ -2584,7 +2585,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4cd5c82dc57253246811978e9f19451d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LocationManager
-  playSpaceSize: {x: 3.5, y: 3.5}
+  playSpaceSize: {x: 4, y: 4}
   freezeZoneWidth: 0.25
   playerTransform: {fileID: 2048265996183407559}
 --- !u!114 &8877820364962276800
@@ -2602,24 +2603,24 @@ MonoBehaviour:
   r: 10
   circularArchAngle: 45
   perspectiveCount: 8
-  verticalBend: 1
+  verticalBend: 0
   verticalRadius: 100
   verticalArchAngle: 45
   bendStartDistance: 30
   cam: {fileID: 7942602057603146702}
   levelToWorld:
-    e00: 1
+    e00: -0.00000011920929
     e01: 0
-    e02: -0
-    e03: 0.07
+    e02: -0.99999994
+    e03: 12.450001
     e10: 0
     e11: 1
     e12: -0
-    e13: 1.1176
-    e20: 0
+    e13: 10.5376
+    e20: -0.99999994
     e21: 0
-    e22: -1
-    e23: -3.52
+    e22: 0.00000011920929
+    e23: 55.640003
     e30: 0
     e31: 0
     e32: 0
@@ -2659,12 +2660,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlaySpaceCurve
   locationManager: {fileID: 2707013070861903875}
   warp: {fileID: 8877820364962276800}
-  stepSize: 0.5
+  gains: {fileID: 4314470584865567513}
+  turnReset: {fileID: 2008546370863074341}
+  stepSize: 0.2
   fullBendRadius: 0.2
-  fadeIn: 3
+  fadeIn: 2
+  headingFade: 1
   turnSpeed: 90
   pointSpeed: 2
-  curvatureGain: 1
 --- !u!114 &7610941292858991420
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2672,7 +2675,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6363199028930284736}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b8a777abff84dcf46b11c15178196cc3, type: 3}
   m_Name: 
@@ -2681,6 +2684,7 @@ MonoBehaviour:
   warp: {fileID: 8877820364962276800}
   locationManager: {fileID: 2707013070861903875}
   turnReset: {fileID: 2008546370863074341}
+  gains: {fileID: 4314470584865567513}
   folderName: CurveLogs
 --- !u!114 &2008546370863074341
 MonoBehaviour:
@@ -2710,6 +2714,7 @@ MonoBehaviour:
   onResetCompleted:
     m_PersistentCalls:
       m_Calls: []
+  tracker: {fileID: 0}
 --- !u!114 &4314470584865567513
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2717,14 +2722,14 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6363199028930284736}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 53aff09dee70a684ea1ca5b25b9e8f0f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PosGainCalculator
+  curvatureGain: 1
+  translationGain: 2
   rotationGain: 0
-  translationGain: 1
-  curvatureGain: 0
   steeringTarget: 0
   playSpaceCenterLocal: {x: 0, y: 0, z: 0}
   orbitRadius: 1
@@ -2733,21 +2738,10 @@ MonoBehaviour:
   maxRotGain: 0.49
   rotationGainCapDegPerSec: 30
   rotationThreshold: 1.5
-  translationMode: 0
-  constantTranslationGain: 3
-  minTranslationGain: 0.86
-  maxTranslationGain: 1.26
-  curvatureRadius: 7.5
-  curvatureGainCapDegPerSec: 15
-  onlyAlongWarpBend: 1
-  warpBendSign: 1
-  movementThreshold: 0.2
   distanceThresholdForDampening: 1.25
   bearingThresholdForDampening: 45
   smoothingFactor: 0.125
-  translationGainShift: {x: 0, y: 0, z: 0}
   rotationGainDeg: 0
-  curvatureGainDeg: 0
   injectedRotationDeg: 0
 --- !u!1 &6759913613734621951
 GameObject:
