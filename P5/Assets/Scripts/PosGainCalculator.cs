@@ -1,91 +1,97 @@
 using UnityEngine;
 
-// Gain-based RDW and single owner of all rig (XR Origin) movement: optional
-// rotation / translation / curvature gains. It does not read or drive the warp.
-// Every method adds to ONE rig shift and ONE rig rotation that are applied once per frame, so they can't overwrite each other.
-//
-// Runs before WarpedMesh (default order 0), so the warp is always built from this
-// frame's final rig pose. Without this, Unity may warp first and move the rig after,
-// which shows up as a one-frame wobble.
-[DefaultExecutionOrder(-50)]
+// The gains: everything that moves the rig (XR Origin) to redirect you, apart from the 2:1 reset (TwoOneTurnReset).
+// - Curvature gain and translation gain work with PlaySpaceCurve. Every frame you walk forward inside the play space,
+//   PlaySpaceCurve calls Apply with the new ground you covered and how much its curve turns per metre.
+// - Rotation gain (optional, off by default) works on its own while you turn your head, as in the earlier version.
+//   It has not been tested together with PlaySpaceCurve.
+// Put it on the XR Origin, next to LocationManager.
+[DefaultExecutionOrder(-50)]   // rotation gain: LateUpdate before WarpedMesh's (default order 0)
 public class PosGainCalculator : MonoBehaviour
 {
-    public enum SteeringTarget { Center, Orbit }
-    public enum TranslationGainMode { Constant, Adaptive }
+    [Header("Curvature gain (while walking forward)")]
+    [Tooltip("Turns the virtual world around you by the curve's curvature as you walk forward (1/r radians per metre, against the turn), so that following PlaySpaceCurve's curve is walking straight in the virtual world. Off: the curve only bends what you see.")]
+    public bool curvatureGain = true;
 
-    [Header("Methods (toggle individually)")]
+    [Header("Translation gain (while walking forward)")]
+    [Tooltip("Metres you move in the virtual world for every metre you walk forward in the play space. 1 = off. People walking straight rarely notice up to about 1.26 (Steinicke et al. 2010).")]
+    [Range(1f, 2f)] public float translationGain = 1f;
+
+    [Header("Rotation gain (while turning your head; optional, not tested with PlaySpaceCurve)")]
     public bool rotationGain = false;
-    public bool translationGain = false;
-    public bool curvatureGain = false;
-
-    [Header("Steering target (used by rotation, curvature and adaptive translation)")]
+    public enum SteeringTarget { Center, Orbit }
+    [Tooltip("What rotation gain turns you towards.")]
     public SteeringTarget steeringTarget = SteeringTarget.Center;
     [Tooltip("Physical center of the play space in rig-local coordinates (rig origin by default).")]
     public Vector3 playSpaceCenterLocal = Vector3.zero;
     [Tooltip("Steer-to-orbit radius in meters. Keep well inside the 3.5 x 3.5 m space.")]
     public float orbitRadius = 1.0f;
     public float orbitLookAheadDeg = 60f;
-
-    [Header("Rotation gain (while turning)")]
     public float minRotGain = -0.2f;   // turning away from target
     public float maxRotGain = 0.49f;   // turning toward target
     public float rotationGainCapDegPerSec = 30f;
     public float rotationThreshold = 1.5f; // deg/s
-
-    [Header("Translation gain (while walking)")]
-    public TranslationGainMode translationMode = TranslationGainMode.Constant;
-    [Tooltip("Constant mode. 1 = no gain. Steinicke et al. 2010 thresholds ≈ 0.86–1.26.")]
-    public float constantTranslationGain = 1.2f;
-    public float minTranslationGain = 0.86f; // adaptive: walking toward target
-    public float maxTranslationGain = 1.26f; // adaptive: walking away from target
-
-    [Header("Curvature gain (while walking)")]
-    public float curvatureRadius = 7.5f;
-    public float curvatureGainCapDegPerSec = 15f;
-    [Tooltip("Only add curvature when the steering target is on the side the warp already bends toward.")]
-    public bool onlyAlongWarpBend = true;
-    [Tooltip("+1 if the warp bends the virtual path to the user's right (current WarpCalculator), -1 if left.")]
-    public int warpBendSign = 1;
-
-    [Header("Shared")]
-    public float movementThreshold = 0.2f;              // m/s
     public float distanceThresholdForDampening = 1.25f; // m (center mode only)
     public float bearingThresholdForDampening = 45f;    // deg
     [Range(0f, 1f)] public float smoothingFactor = 0.125f;
 
-    [Header("Read only: this frame's injections, for logging")]
-    public Vector3 translationGainShift;  // rig shift from translation gain
+    [Header("Read only: this frame's rotation gain, for logging")]
     public float rotationGainDeg;         // candidate from rotation gain
-    public float curvatureGainDeg;        // candidate from curvature gain
     public float injectedRotationDeg;     // signed rotation actually applied to the rig
 
     Transform rig, cam;
-    Vector3 prevHeadPos, prevHeading;
+    Vector3 prevHeading;
     float smoothedRotation;
     bool initialized;
 
-    void Start()
+    void Awake()
     {
         rig = transform;
         cam = transform.Find("Camera Offset/Main Camera");
     }
 
+    // Curvature and translation gain for the new ground you covered walking forward this frame. Called by PlaySpaceCurve.
+    // walked: metres along walkDir. curvature: how much the curve turns per metre (+ = right).
+    // walkDir: the way you walk, in play space coordinates (rig-local, y = 0).
+    // Returns the turn the curvature gain made (radians, + = right), so PlaySpaceCurve can turn walkDir with you.
+    public float Apply(float walked, float curvature, Vector3 walkDir)
+    {
+        if (!enabled) return 0f;   // the component's checkbox switches all gains off
+        Vector3 forward = rig.TransformDirection(walkDir);   // the way you walk, in the virtual world
+
+        // Curvature gain: turn the virtual world around your head against the curve's turn, by its curvature for every
+        // metre you walk forward. Following the curve then keeps your heading in the virtual world.
+        float turn = 0f;
+        if (curvatureGain)
+        {
+            turn = curvature * walked;
+            rig.RotateAround(rig.TransformPoint(LocationManager.IRLPos), Vector3.up, -turn * Mathf.Rad2Deg);
+        }
+
+        // Translation gain: carry the play space another (translationGain - 1) metres along the way you walk for every
+        // metre you walk forward, so you move translationGain metres in the virtual world. Only forward progress counts,
+        // so head sway and stepping back are not sped up. Your position in the room does not change.
+        if (translationGain != 1f)
+            rig.position += (translationGain - 1f) * walked * forward;
+
+        return turn;
+    }
+
+    // Rotation gain: while you turn your head, turn the world a little extra so that you turn towards the steering target.
     void LateUpdate()
     {
-        if (cam == null) return;
+        rotationGainDeg = 0f;
+        injectedRotationDeg = 0f;
+        if (!rotationGain || cam == null) { initialized = false; return; }
         float dt = Mathf.Max(Time.deltaTime, 1e-5f);
 
         Vector3 head = Flat(cam.position);
         Vector3 heading = Heading();
+        if (!initialized) { prevHeading = heading; smoothedRotation = 0f; initialized = true; return; }
 
-        if (!initialized) { prevHeadPos = head; prevHeading = heading; initialized = true; return; }
-
-        // The user's own motion this frame. prev* is stored AFTER last frame's
-        // injection, so nothing we injected is read back as user movement.
-        Vector3 physDelta = head - prevHeadPos;
-        float physDist = LinearAlgebra.Length(physDelta);
+        // The user's own turn this frame. prevHeading is stored AFTER last frame's rotation,
+        // so nothing we injected is read back as the user turning.
         float turnDeg = SignedAngleY(prevHeading, heading);
-        bool walking = physDist / dt >= movementThreshold;
         bool turning = Mathf.Abs(turnDeg) / dt >= rotationThreshold;
 
         // Steering target (physical center / orbit point, expressed in world space).
@@ -93,54 +99,19 @@ public class PosGainCalculator : MonoBehaviour
         Vector3 target = steeringTarget == SteeringTarget.Center ? center : OrbitTarget(head, heading, center);
         Vector3 toTarget = target - head;
         float steerDir = Mathf.Sign(SignedAngleY(heading, toTarget)); // +1 = target is to the right
-        float dampen = Dampening(heading, toTarget);
 
-        // ---------- Translation ----------
-        // The step's direction is never changed: only translation gain scales its length.
-        Vector3 virtualDelta = physDelta;
-
-        translationGainShift = Vector3.zero;
-        if (translationGain && walking)
-        {
-            float g = constantTranslationGain;
-            if (translationMode == TranslationGainMode.Adaptive)
-            {
-                // cos = +1 walking straight at the target, -1 straight away from it
-                float cos = LinearAlgebra.Dot(LinearAlgebra.Normalize(physDelta), LinearAlgebra.Normalize(toTarget));
-                g = Mathf.Lerp(maxTranslationGain, minTranslationGain, (cos + 1f) * 0.5f);
-            }
-            translationGainShift = virtualDelta * (g - 1f);
-            virtualDelta += translationGainShift;
-        }
-
-        // ---------- Rotation: rotation gain and curvature gain ----------
-        rotationGainDeg = 0f;
-        if (rotationGain && turning)
+        if (turning)
         {
             float gain = turnDeg * steerDir < 0f ? minRotGain : maxRotGain;
-            rotationGainDeg = Mathf.Min(Mathf.Abs(turnDeg * gain), rotationGainCapDegPerSec * dt) * dampen;
+            rotationGainDeg = Mathf.Min(Mathf.Abs(turnDeg * gain), rotationGainCapDegPerSec * dt) * Dampening(heading, toTarget);
         }
 
-        curvatureGainDeg = 0f;
-        bool curvatureAllowed = !onlyAlongWarpBend || (int)steerDir == warpBendSign;
-        if (curvatureGain && walking && curvatureAllowed)
-        {
-            curvatureGainDeg = Mathf.Min(Mathf.Rad2Deg * (physDist / curvatureRadius),
-                                         curvatureGainCapDegPerSec * dt) * dampen;
-        }
-
-        // Standard RDW-toolkit rule: the larger of the two, not the sum.
         // Rotating the rig opposite to steerDir makes the user physically turn toward the target.
-        float rawRotation = -steerDir * Mathf.Max(rotationGainDeg, curvatureGainDeg);
-        smoothedRotation = Mathf.Lerp(smoothedRotation, rawRotation, smoothingFactor);
+        smoothedRotation = Mathf.Lerp(smoothedRotation, -steerDir * rotationGainDeg, smoothingFactor);
         injectedRotationDeg = smoothedRotation;
-
-        // ---------- Apply once ----------
-        rig.position += virtualDelta - physDelta;
         if (Mathf.Abs(injectedRotationDeg) > 1e-6f)
             rig.RotateAround(cam.position, Vector3.up, injectedRotationDeg); // pivot at head: no added translation
 
-        prevHeadPos = Flat(cam.position);
         prevHeading = Heading();
     }
 
@@ -191,3 +162,4 @@ public class PosGainCalculator : MonoBehaviour
 
     static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
 }
+ 

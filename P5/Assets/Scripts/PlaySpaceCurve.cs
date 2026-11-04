@@ -21,9 +21,9 @@ using UnityEngine;
 //      (Keep stepSize around 0.5: turning your head moves your eyes 10-20 cm, which a much smaller step reads as walking.)
 // STEP (taken out for now): the step is stepSize again, however strong the bend. A longer step at full bend
 //      noticed your turns later near the walls, where it matters most.
-// NEW (curvatureGain): as you walk forward, the virtual world turns around your head by the curve's curvature
-//      (1/r radians per metre, against the turn). Following the curve then keeps your heading in the virtual world,
-//      so there you walk in a straight line.
+// GAINS (moved to PosGainCalculator): every frame you walk forward, PosGainCalculator.Apply turns the virtual world
+//      around your head by the curve's curvature (curvature gain) and carries you further along the way you walk
+//      (translation gain). Following the curve then keeps your heading in the virtual world, so there you walk straight.
 // MIDDLE-OUT: following the curve, you turn with it. So between measurements walkDir, and the curve's direction,
 //      turn with it too, by the same turn the gain makes. On a tight loop the curve then keeps pointing where you go.
 // Outside the play space (the curve-freezing zone) the curve keeps its last shape.
@@ -33,6 +33,8 @@ public class PlaySpaceCurve : MonoBehaviour
 {
     public LocationManager locationManager;
     public WarpCalculator warp;
+    [Tooltip("Applies the curvature and translation gains. If left empty it is looked for next to LocationManager.")]
+    public PosGainCalculator gains;   // GAINS
 
     [Tooltip("Metres the player walks before their walking direction is measured again. The curve then turns towards the new direction.")]
     [SerializeField, Min(0.05f)] float stepSize = 0.5f;
@@ -48,8 +50,7 @@ public class PlaySpaceCurve : MonoBehaviour
     [SerializeField, Min(0f)] float turnSpeed = 90f;
     [Tooltip("Metres per second. How fast the curve's control points move to where the guide puts them. They all arrive together: the one with the furthest to go moves at this speed. 0 = at once.")]
     [SerializeField, Min(0f)] float pointSpeed = 2f;
-    [Tooltip("Curvature gain: turns the virtual world around you by the curve's curvature as you walk forward (1/r radians per metre, against the turn), so that following the curve is walking straight in the virtual world. Off: the curve only bends what you see.")]
-    [SerializeField] bool curvatureGain = true;   // NEW
+    // GAINS: curvatureGain and translationGain are now in PosGainCalculator
 
     const float MinArc = 1e-3f;       // radians: below this the curve counts as straight
 
@@ -72,6 +73,8 @@ public class PlaySpaceCurve : MonoBehaviour
         if (locationManager == null) locationManager = GetComponent<LocationManager>();
         if (warp == null) warp = GetComponent<WarpCalculator>();
         rig = locationManager.transform;
+        if (gains == null) gains = locationManager.GetComponent<PosGainCalculator>();   // GAINS
+        if (gains == null) Debug.LogWarning("PlaySpaceCurve: no PosGainCalculator next to LocationManager, so there is no curvature or translation gain.");
         GuideCurve(Mathf.PI / 2f, 0f, 1f, out shownB1, out shownB2, out shownB3);   // SPEED: no walking direction yet: straight, 1 m
         ApplyCurve();
     }
@@ -97,19 +100,15 @@ public class PlaySpaceCurve : MonoBehaviour
         if (inside && hasL1 && walked > 0f)
         {
             stepWalked += walked;             // MIDDLE-OUT
-            // NEW (curvature gain): turn the virtual world around your head against the curve's turn, by its curvature for
-            // every metre you walk forward.
-            if (curvatureGain)
-            {
-                float turn = curvature * walked;
-                rig.RotateAround(rig.TransformPoint(LocationManager.IRLPos), Vector3.up, -turn * Mathf.Rad2Deg);
-                // MIDDLE-OUT: that is what makes you turn with the curve (you keep aiming at things), so walkDir and the
-                // curve's direction turn with it too, until walkDir is measured again
-                Quaternion withCurve = Quaternion.AngleAxis(turn * Mathf.Rad2Deg, Vector3.up);
-                walkDir = withCurve * walkDir;
-                frameDir = withCurve * frameDir;
-                stepTurn += turn;
-            }
+            // GAINS: PosGainCalculator applies the curvature and translation gains for the ground covered this frame,
+            // and returns how far the curvature gain turned the world (0 when it is off)
+            float turn = gains != null ? gains.Apply(walked, curvature, walkDir) : 0f;
+            // MIDDLE-OUT: that turn is what makes you turn with the curve (you keep aiming at things), so walkDir and the
+            // curve's direction turn with it too, until walkDir is measured again
+            Quaternion withCurve = Quaternion.AngleAxis(turn * Mathf.Rad2Deg, Vector3.up);
+            walkDir = withCurve * walkDir;
+            frameDir = withCurve * frameDir;
+            stepTurn += turn;
         }
 
         // measure the walking direction every time the player has walked stepSize inside the play space
