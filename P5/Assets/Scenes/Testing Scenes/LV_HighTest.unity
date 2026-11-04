@@ -55898,9 +55898,13 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 401714059043694320, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
+      propertyPath: fadeIn
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 2048265996183407559, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 13.36
+      value: 12.64
       objectReference: {fileID: 0}
     - target: {fileID: 2048265996183407559, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: m_LocalPosition.y
@@ -55908,7 +55912,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2048265996183407559, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 42.98
+      value: 55.65
       objectReference: {fileID: 0}
     - target: {fileID: 2048265996183407559, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: m_LocalRotation.w
@@ -55938,45 +55942,9 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2707013070861903875, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: playSpaceSize.x
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 2707013070861903875, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: playSpaceSize.y
-      value: 3
-      objectReference: {fileID: 0}
     - target: {fileID: 6363199028930284736, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: m_Name
       value: Player
-      objectReference: {fileID: 0}
-    - target: {fileID: 8877820364962276800, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: levelToWorld.e00
-      value: -0.00000011920929
-      objectReference: {fileID: 0}
-    - target: {fileID: 8877820364962276800, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: levelToWorld.e02
-      value: -0.99999994
-      objectReference: {fileID: 0}
-    - target: {fileID: 8877820364962276800, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: levelToWorld.e03
-      value: 13.17
-      objectReference: {fileID: 0}
-    - target: {fileID: 8877820364962276800, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: levelToWorld.e13
-      value: 10.3776
-      objectReference: {fileID: 0}
-    - target: {fileID: 8877820364962276800, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: levelToWorld.e20
-      value: -0.99999994
-      objectReference: {fileID: 0}
-    - target: {fileID: 8877820364962276800, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: levelToWorld.e22
-      value: 0.00000011920929
-      objectReference: {fileID: 0}
-    - target: {fileID: 8877820364962276800, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: levelToWorld.e23
-      value: 42.97
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
