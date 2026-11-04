@@ -23,14 +23,16 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     private float h; // h is the length of both control point handles
     public float L => thetaRad * r;
     public cubicBezierControlPoints baseBezier; // the bezier all others are defined by
+    float turnSide = 1f;   // NEW: +1 bends the curve to the right, -1 to the left (set by PlaySpaceCurve)
+    [System.NonSerialized] public Vector3 walkDirection;   // NEW: world-space walking direction from PlaySpaceCurve; zero = use the gaze
 
     public Camera cam;
     public Matrix4x4 levelToWorld; // the camera's level plane in world space
     public bool previewWarpInEditMode = true; //Show the warp in Scene view while editing
 
-    [Range(0.5f, 3f)]
+    [Range(0.5f, 12f)]
     [Tooltip("Exponent of the multiperspective weights (1 + cos)^p. 2 = original, lower = wider/softer blend.")]
-    public float weightExponent = 2f;
+    public float weightExponent = 6f;
     
     //stuff for MakeBezierPerspectives():
     //cubicBezierControlPoints[] bezierPerspectives; // array of bezier control point struct
@@ -77,11 +79,36 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     void BaseBezierCurve(){
         baseBezier.p_0 = CameraOrigin; // camera sits at the origin of camera space
         baseBezier.p_1 = baseBezier.p_0 + h * new Vector3(0, 0, -1); // dirion user is looking in camera space times handle length
-        baseBezier.p_3 = new Vector3(r*(1-Mathf.Cos(thetaRad)), 0, -r*Mathf.Sin(thetaRad));
-        baseBezier.p_2 = baseBezier.p_3 - h * new Vector3(Mathf.Sin(thetaRad), 0, -Mathf.Cos(thetaRad));
+        baseBezier.p_3 = new Vector3(turnSide * r*(1-Mathf.Cos(thetaRad)), 0, -r*Mathf.Sin(thetaRad));   // CHANGED: turnSide mirrors a left turn
+        baseBezier.p_2 = baseBezier.p_3 - h * new Vector3(turnSide * Mathf.Sin(thetaRad), 0, -Mathf.Cos(thetaRad));
         Matrix4x4 mBaseBezier = new Matrix4x4(baseBezier.p_0, baseBezier.p_1, baseBezier.p_2, baseBezier.p_3);
         Shader.SetGlobalMatrix("_BaseBezier", mBaseBezier);
     } 
+
+    // NEW: lets PlaySpaceCurve reshape the base curve every frame, reusing the arc above.
+    // The smootherstep corner curve from bezier-fade-in-profiles is a circular arc,
+    // so a radius, an arch angle and a side are all it needs. (CHANGED: PlaySpaceCurve now uses the one below.)
+    public void SetCurve(float radius, float archAngleRad, float side)
+    {
+        r = radius;
+        circularArchAngle = archAngleRad * Mathf.Rad2Deg;
+        turnSide = side;
+        RebuildCurves();
+    }
+
+    // NEW: as above, but PlaySpaceCurve also hands over the four control points, worked out with the formulas of
+    // bezier-smootherstep-guide (steps 4-6) in the level frame, and the warp uses those instead of the arc above.
+    // r, the arch angle and the side are still kept, so that L = r φ, T and CurveEnd stay right.
+    public void SetCurve(float radius, float archAngleRad, float side, Vector3 b0, Vector3 b1, Vector3 b2, Vector3 b3)
+    {
+        r = radius;
+        circularArchAngle = archAngleRad * Mathf.Rad2Deg;
+        turnSide = side;
+        baseBezier = new cubicBezierControlPoints(b0, b1, b2, b3);
+        Shader.SetGlobalMatrix("_BaseBezier", new Matrix4x4(b0, b1, b2, b3));
+        BuildVerticalCurve();
+        if (cam != null) UpdatelevelToWorld();
+    }
 
     void Update()
 	{
@@ -90,11 +117,12 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
         UpdatelevelToWorld();
     }
 
-    public Vector3 CurveEnd => new Vector3(r * (1f - Mathf.Cos(thetaRad)), 0f, -r * Mathf.Sin(thetaRad));
+    public Vector3 CurveEnd => new Vector3(turnSide * r * (1f - Mathf.Cos(thetaRad)), 0f, -r * Mathf.Sin(thetaRad));   // CHANGED: turnSide
 
     void UpdatelevelToWorld(){
         Transform head = cam.transform;
-        Vector3 heading = Vector3.ProjectOnPlane(head.forward, Vector3.up);
+        // CHANGED: the frame follows the walking direction once PlaySpaceCurve has one, otherwise the gaze
+        Vector3 heading = walkDirection != Vector3.zero ? walkDirection : Vector3.ProjectOnPlane(head.forward, Vector3.up);
         if (heading.sqrMagnitude < 1e-6f) heading = Vector3.ProjectOnPlane(head.up, Vector3.up); // looking straight down
         Quaternion level = Quaternion.LookRotation(heading, Vector3.up);
 
@@ -194,4 +222,36 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
         Vector3 straight = new Vector3(0, 0, -u * LVertical);
         return onCurve - straight;
     }
+
+        // Draws the base curve where the warp uses it. Yellow is the Bézier (t = 0..1).
+    // Grey is the mirror behind you (t < 0) and the straight extension (t > 1).
+    // Cyan is the two handles. The yellow sphere at the end is b(1), your XTarget.
+    void OnDrawGizmos()
+    {
+        if (cam == null) return;
+
+        const int stepsPerUnit = 32;
+        for (int i = -stepsPerUnit; i < 2 * stepsPerUnit; i++)   // t from -1 to 2
+        {
+            float t0 = i / (float)stepsPerUnit;
+            float t1 = (i + 1) / (float)stepsPerUnit;
+            Gizmos.color = (t0 >= 0f && t1 <= 1f) ? Color.yellow : Color.gray;
+            Gizmos.DrawLine(levelToWorld.MultiplyPoint3x4(CalculateBezierCubicCoordinates(t0, baseBezier, L)),
+                            levelToWorld.MultiplyPoint3x4(CalculateBezierCubicCoordinates(t1, baseBezier, L)));
+        }
+
+        Vector3 w0 = levelToWorld.MultiplyPoint3x4(baseBezier.p_0);
+        Vector3 w1 = levelToWorld.MultiplyPoint3x4(baseBezier.p_1);
+        Vector3 w2 = levelToWorld.MultiplyPoint3x4(baseBezier.p_2);
+        Vector3 w3 = levelToWorld.MultiplyPoint3x4(baseBezier.p_3);
+        Gizmos.color = Color.cyan;
+        Gizmos.DrawLine(w0, w1);
+        Gizmos.DrawLine(w2, w3);
+        Gizmos.DrawSphere(w1, 0.1f);
+        Gizmos.DrawSphere(w2, 0.1f);
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawSphere(w0, 0.1f);
+        Gizmos.DrawSphere(w3, 0.1f);
+    }
 }
+ 
