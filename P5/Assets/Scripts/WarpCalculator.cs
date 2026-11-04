@@ -30,9 +30,9 @@ public class WarpCalculator : BaseMathFormulas// Inherits MonoBehaviour from Bas
     public Matrix4x4 levelToWorld; // the camera's level plane in world space
     public bool previewWarpInEditMode = true; //Show the warp in Scene view while editing
 
-    [Range(0.5f, 3f)]
+    [Range(0.5f, 12f)]
     [Tooltip("Exponent of the multiperspective weights (1 + cos)^p. 2 = original, lower = wider/softer blend.")]
-    public float weightExponent = 2f;
+    public float weightExponent = 6f;
     
     //stuff for MakeBezierPerspectives():
     //cubicBezierControlPoints[] bezierPerspectives; // array of bezier control point struct

@@ -2625,7 +2625,7 @@ MonoBehaviour:
     e32: 0
     e33: 1
   previewWarpInEditMode: 1
-  weightExponent: 2
+  weightExponent: 6
   perspectiveDirections:
   - {x: 0, y: 0, z: -1}
   - {x: -0.7071068, y: 0, z: -0.7071067}
@@ -2661,7 +2661,7 @@ MonoBehaviour:
   warp: {fileID: 8877820364962276800}
   stepSize: 0.5
   fullBendRadius: 0.2
-  fadeIn: 1
+  fadeIn: 3
   turnSpeed: 90
   pointSpeed: 2
   curvatureGain: 1
