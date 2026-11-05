@@ -1,10 +1,11 @@
 {
   "dependencies": {
     "com.labstreaminglayer.lsl4unity": {
-      "version": "file:C:/Users/david/Git/Unity/LSL4Unity",
+      "version": "https://github.com/nielsr2/LSL4Unity-Extended.git",
       "depth": 0,
-      "source": "local",
-      "dependencies": {}
+      "source": "git",
+      "dependencies": {},
+      "hash": "971f36d4ed7f4c972362202ad65cd17671c67132"
     },
     "com.unity.ai.navigation": {
       "version": "2.0.14",

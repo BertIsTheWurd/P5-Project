@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "com.labstreaminglayer.lsl4unity": "file:C:/Users/david/Git/Unity/LSL4Unity",
+    "com.labstreaminglayer.lsl4unity": "https://github.com/nielsr2/LSL4Unity-Extended.git",
     "com.unity.ai.navigation": "2.0.14",
     "com.unity.collab-proxy": "2.13.6",
     "com.unity.ide.rider": "3.0.38",
