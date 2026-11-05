@@ -2586,7 +2586,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LocationManager
   playSpaceSize: {x: 4, y: 4}
-  freezeZoneWidth: 0.25
   playerTransform: {fileID: 2048265996183407559}
 --- !u!114 &8877820364962276800
 MonoBehaviour:
@@ -2609,18 +2608,18 @@ MonoBehaviour:
   bendStartDistance: 30
   cam: {fileID: 7942602057603146702}
   levelToWorld:
-    e00: -0.00000011920929
+    e00: 1
     e01: 0
-    e02: -0.99999994
-    e03: 12.450001
+    e02: -0
+    e03: 0.07
     e10: 0
     e11: 1
     e12: -0
-    e13: 10.5376
-    e20: -0.99999994
+    e13: 1.1176
+    e20: 0
     e21: 0
-    e22: 0.00000011920929
-    e23: 55.640003
+    e22: -1
+    e23: -3.52
     e30: 0
     e31: 0
     e32: 0
@@ -2664,7 +2663,7 @@ MonoBehaviour:
   turnReset: {fileID: 2008546370863074341}
   stepSize: 0.2
   fullBendRadius: 0.2
-  fadeIn: 2
+  fadeIn: 3
   headingFade: 1
   turnSpeed: 90
   pointSpeed: 2
@@ -2675,7 +2674,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6363199028930284736}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b8a777abff84dcf46b11c15178196cc3, type: 3}
   m_Name: 

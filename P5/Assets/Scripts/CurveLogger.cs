@@ -28,9 +28,9 @@ public class CurveLogger : MonoBehaviour
     {
         ("hasL1", Kind.Bool), ("walkDir", Kind.XZ), ("frameDir", Kind.XZ), ("lastStepPos", Kind.XZ),
         ("progress", Kind.XZ), ("walked", Kind.Float), ("stepWalked", Kind.Float), ("stepTurn", Kind.Float), ("corner", Kind.Float),
-        ("side", Kind.Float), ("curvature", Kind.Float), ("lastP", Kind.XZ), ("lastI", Kind.XZ)
+        ("side", Kind.Float), ("curvature", Kind.Float), ("lastP", Kind.XZ), ("lastI", Kind.XZ), ("headingWeight", Kind.Float)
     };
-    static readonly string[] CurveSettings = { "stepSize", "fullBendRadius", "fadeIn", "turnSpeed", "pointSpeed" };
+    static readonly string[] CurveSettings = { "stepSize", "fullBendRadius", "fadeIn", "turnSpeed", "pointSpeed", "headingFade" };
     static readonly string[] GainSettings = { "curvatureGain", "translationGain", "rotationGain" };
     static readonly string[] WarpSettings = { "perspectiveCount", "weightExponent", "verticalBend", "verticalRadius", "verticalArchAngle", "bendStartDistance" };
     const BindingFlags AnyField = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
@@ -76,7 +76,7 @@ public class CurveLogger : MonoBehaviour
     void WriteHeader()
     {
         writer.WriteLine("# CurveLogger " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + ", Unity " + Application.unityVersion);
-        writer.WriteLine("# playSpace " + F(LocationManager.playSpace.x) + " " + F(LocationManager.playSpace.y) + ", freezeZone " + F(LocationManager.freezeZone));
+        writer.WriteLine("# playSpace " + F(LocationManager.playSpace.x) + " " + F(LocationManager.playSpace.y));
         line.Length = 0;
         line.Append("# PlaySpaceCurve");
         foreach (string s in CurveSettings) line.Append(' ').Append(s).Append(' ').Append(Setting(curve, s));
