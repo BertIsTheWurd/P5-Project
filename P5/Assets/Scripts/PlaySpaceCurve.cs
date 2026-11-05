@@ -29,8 +29,8 @@ using UnityEngine;
 // TRANSLATION: the warp gets the curve translationGain times larger, because it draws in virtual metres.
 // MIDDLE-OUT: following the curve, you turn with it. So between measurements walkDir, and the curve's direction,
 //      turn with it too, by the same turn the gain makes. On a tight loop the curve then keeps pointing where you go.
-// Outside the play space (the curve-freezing zone) the curve keeps its last shape.
-// Beyond that zone, TwoOneTurnReset takes over.
+// Outside the play space the curve keeps its last shape (during a reset it straightens).
+// CHANGED: there is no freeze zone any more: TwoOneTurnReset takes over as soon as you walk out of the play space.
 [DefaultExecutionOrder(-50)] // after LocationManager (-100), before WarpCalculator and WarpedMesh use the curve
 public class PlaySpaceCurve : MonoBehaviour
 {
@@ -60,6 +60,7 @@ public class PlaySpaceCurve : MonoBehaviour
     // GAINS: curvatureGain and translationGain are now in PosGainCalculator
 
     const float MinArc = 1e-3f;       // radians: below this the curve counts as straight
+    const float HeadingSmoothing = 0.5f;   // HEADING: seconds. Lower = the bend follows your heading faster, but jitters more
 
     Transform rig;
     bool started, hasL1, wasOutside;
@@ -74,6 +75,7 @@ public class PlaySpaceCurve : MonoBehaviour
     float walked;                     // PER METRE: the new ground covered along walkDir this frame
     float stepWalked, stepTurn;       // MIDDLE-OUT: metres walked, and radians turned with the curve, since walkDir was measured
     float curvature;                  // NEW: how much the curve as shown turns per metre (1/r for the guide's arc), + = it bends right (for the curvature gain)
+    float headingWeight = -1f;        // HEADING: the share of the bend for the way you are heading, smoothed; -1 = take the next as it is
 
     void Start()
     {
@@ -95,7 +97,7 @@ public class PlaySpaceCurve : MonoBehaviour
 
         if (!started) { lastStepPos = p; started = true; }
         if (!inside) wasOutside = true;
-        else if (wasOutside) { wasOutside = false; hasL1 = false; lastStepPos = p; stepWalked = 0f; stepTurn = 0f; }   // back in: wait for a fresh step
+        else if (wasOutside) { wasOutside = false; hasL1 = false; lastStepPos = p; stepWalked = 0f; stepTurn = 0f; headingWeight = -1f; }   // back in: wait for a fresh step
 
         // PER METRE: new ground covered along walkDir this frame. Only getting further than before counts,
         // so head sway and looking around, which move the head back and forth, change nothing.
@@ -132,9 +134,10 @@ public class PlaySpaceCurve : MonoBehaviour
             progress = p;                     // PER METRE: the new walkDir starts here
             stepWalked = 0f;
             stepTurn = 0f;
-            // The very first direction. RESET: also whenever the curve is straight (after a reset, or in the middle):
-            // turning a straight curve shows nothing, so it can face the new direction at once
-            if (frameDir == Vector3.zero || curvature == 0f) frameDir = walkDir;
+            // The very first direction. RESET: also the first step back in, if the curve is straight (it straightens during a
+            // reset): turning a straight curve shows nothing, so it can face the new direction at once.
+            // CHANGED: only then, no longer at every step while the curve is straight
+            if (frameDir == Vector3.zero || (!hasL1 && curvature == 0f)) frameDir = walkDir;
             hasL1 = true;
         }
 
@@ -178,11 +181,15 @@ public class PlaySpaceCurve : MonoBehaviour
         float kappa = straighten ? 0f : Kappa(t);                  // PROFILE: κ(t) for the chosen fade-in. RESET: 0 = straight
         // HEADING: the bend fades out as you head towards the middle, where there is room ahead:
         // outward = +1 walking straight away from the middle, 0 walking around it, -1 walking straight at it
-        if (headingFade && kappa > 0f)
+        if (headingFade && !straighten)
         {
             float rho = new Vector2(p.x, p.z).magnitude;
             float outward = rho > 1e-3f ? Vector3.Dot(walkDir, p) / rho : 0f;
-            kappa *= Smootherstep(Mathf.Clamp01(outward + 1f));
+            float target = Smootherstep(Mathf.Clamp01(outward + 1f));
+            // CHANGED: smoothed over HeadingSmoothing seconds. walkDir is measured every step and jumps a little each time,
+            // and without smoothing the fade turned each jump into a quick swing of the curve (jitter between the perspectives)
+            headingWeight = headingWeight < 0f ? target : Mathf.Lerp(headingWeight, target, 1f - Mathf.Exp(-Time.deltaTime / HeadingSmoothing));
+            kappa *= headingWeight;
         }
         CastL1(p, kappa);
         float d = BendRadius();                                    // MIDDLE-OUT: d = |IP1| = R
