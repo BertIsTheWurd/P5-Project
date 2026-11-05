@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using System.Threading;
 
 public class DataTracker : MonoBehaviour
 {
@@ -31,10 +32,20 @@ public class DataTracker : MonoBehaviour
 
     private StreamWriter dataWriter;
     private StreamWriter eventWriter;
-    private float timer;
+    private Thread logThread;
+    private volatile bool running;
+    private readonly object writeLock = new object();   // protects both StreamWriters
+    private readonly object snapLock = new object();    // protects snapPos/snapRot
+    private Vector3 snapPos, snapRot;                   // latest pose, written by Update               
+    private System.Diagnostics.Stopwatch clock;         // thread-safe time source
+
+	private Vector3 lastLoggedPos, lastLoggedRot;   // previous row's pose (log thread only)
 
     void Start()
     {
+        clock = System.Diagnostics.Stopwatch.StartNew();
+        Application.runInBackground = true; // Keep running when the Unity window loses focus (e.g. Quest sleeps, Air Link drops)
+        
         IRLPos = LocationManager.IRLPos;
         Rot = LocationManager.IRLRot;
 
@@ -48,24 +59,22 @@ public class DataTracker : MonoBehaviour
         dataWriter = new StreamWriter(dataPath, false, new UTF8Encoding(true)) { AutoFlush = true };
         eventWriter = new StreamWriter(eventPath, false, new UTF8Encoding(true)) { AutoFlush = true };
 
-        WriteRow(dataWriter, "Time", "PosX", "PosY", "PosZ", "RotX", "RotY", "RotZ");
-        WriteRow(eventWriter, "Time", "Event");
+        WriteRow(dataWriter, "Time", "Clock", "Tracked", "PosX", "PosY", "PosZ", "RotX", "RotY", "RotZ");
+        WriteRow(eventWriter, "Time", "Clock", "Event");
+        
+        running = true;
+        logThread = new Thread(LogLoop) { IsBackground = true };
+        logThread.Start();
 
         Debug.Log("Logging data to: " + dataPath);
         Debug.Log("Logging events to: " + eventPath);
     }
 
-    void FixedUpdate()
+    void Update()
     {
         IRLPos = LocationManager.IRLPos;
         Rot = LocationManager.IRLRot;
-
-        // Only write a row once every logInterval seconds
-        timer += Time.fixedDeltaTime;
-        if (timer < logInterval) return;
-        timer -= logInterval;
-
-        LogData();
+        lock (snapLock) { snapPos = IRLPos; snapRot = Rot; }
     }
 
     public void TrackStartReset()
@@ -78,36 +87,66 @@ public class DataTracker : MonoBehaviour
         LogEvent("2to1 Reset stopped");
     }
 
+    private void LogLoop()
+    {
+        while (running)
+        {
+            LogData();
+            Thread.Sleep(Mathf.Max(10, (int)(logInterval * 1000f)));
+        }
+    }
     private void LogData()
     {
-        if (dataWriter == null) return;
+		Vector3 p, r;
+		lock (snapLock) { p = snapPos; r = snapRot; }
 
-        WriteRow(dataWriter,
-            FormatTime(),
-            IRLPos.x.ToString("F4", CultureInfo.InvariantCulture),
-            IRLPos.y.ToString("F4", CultureInfo.InvariantCulture),
-            IRLPos.z.ToString("F4", CultureInfo.InvariantCulture),
-            Rot.x.ToString("F4", CultureInfo.InvariantCulture),
-            Rot.y.ToString("F4", CultureInfo.InvariantCulture),
-            Rot.z.ToString("F4", CultureInfo.InvariantCulture)
-        );
+        // Same pose as the previous row = headset asleep/off -> leave pose cells blank
+		bool frozen = (p == lastLoggedPos && r == lastLoggedRot);
+		lastLoggedPos = p;
+		lastLoggedRot = r;
+		bool tracked = !frozen;
+        
+        string px = "", py = "", pz = "", rx = "", ry = "", rz = "";
+        if (tracked)
+        {
+            px = p.x.ToString("F4", CultureInfo.InvariantCulture);
+            py = p.y.ToString("F4", CultureInfo.InvariantCulture);
+            pz = p.z.ToString("F4", CultureInfo.InvariantCulture);
+            rx = r.x.ToString("F4", CultureInfo.InvariantCulture);
+            ry = r.y.ToString("F4", CultureInfo.InvariantCulture);
+            rz = r.z.ToString("F4", CultureInfo.InvariantCulture);
+        }
+
+        lock (writeLock)
+        {
+            if (dataWriter == null) return;
+            WriteRow(dataWriter,
+                FormatTime(),
+                DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture), // Wall-clock time, used to sync with heart rate/respiration data
+                tracked ? "1" : "0", // 1 = headset worn and tracked, 0 = not (pose is left blank when 0)
+                px, py, pz, rx, ry, rz);
+        }
 
         if (logToConsole)
-            Debug.Log($"Pos: {IRLPos} Rot: {Rot}");
+            Debug.Log($"Pos: {p} Rot: {r}");
     }
 
     // Events only get a time and the event name, no position/rotation
     private void LogEvent(string eventText)
     {
-        if (eventWriter == null) return;
-        WriteRow(eventWriter, FormatTime(), eventText);
+        lock (writeLock)
+        {
+            if (eventWriter == null) return;
+            WriteRow(eventWriter, FormatTime(), DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture),
+                eventText);
+        }
     }
 
     private string FormatTime()
     {
-        return Time.time.ToString("F3", CultureInfo.InvariantCulture);
+        return (clock.ElapsedMilliseconds / 1000.0).ToString("F3", CultureInfo.InvariantCulture);
     }
-
+   
     private void WriteRow(StreamWriter writer, params string[] fields)
     {
         writer.WriteLine(string.Join(delimiter, fields));
@@ -141,17 +180,13 @@ public class DataTracker : MonoBehaviour
 
     private void CloseFiles()
     {
-        if (dataWriter != null)
+        running = false;
+        if (logThread != null) { logThread.Join(1000); logThread = null; }
+
+        lock (writeLock)
         {
-            dataWriter.Flush();
-            dataWriter.Close();
-            dataWriter = null;
-        }
-        if (eventWriter != null)
-        {
-            eventWriter.Flush();
-            eventWriter.Close();
-            eventWriter = null;
+            if (dataWriter != null) { dataWriter.Flush(); dataWriter.Close(); dataWriter = null; }
+            if (eventWriter != null) { eventWriter.Flush(); eventWriter.Close(); eventWriter = null; }
         }
     }
 }
