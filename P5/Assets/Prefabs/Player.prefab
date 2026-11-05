@@ -262,7 +262,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5857754098151652}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: edaab9f63455d4d5db83b6e56b527a14, type: 3}
   m_Name: 
@@ -299,7 +299,7 @@ MonoBehaviour:
   onResetCompleted:
     m_PersistentCalls:
       m_Calls: []
-  tracker: {fileID: 0}
+  tracker: {fileID: 6753877470600859639}
 --- !u!1 &97943372034584403
 GameObject:
   m_ObjectHideFlags: 0
@@ -2372,8 +2372,8 @@ GameObject:
   - component: {fileID: 8877820364962276800}
   - component: {fileID: 401714059043694320}
   - component: {fileID: 7610941292858991420}
-  - component: {fileID: 2008546370863074341}
   - component: {fileID: 4314470584865567513}
+  - component: {fileID: 6753877470600859639}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -2510,20 +2510,20 @@ MonoBehaviour:
     e00: -0.00000011920929
     e01: 0
     e02: -0.99999994
-    e03: 12.450001
+    e03: -0.19000003
     e10: 0
     e11: 1
     e12: -0
-    e13: 10.5376
+    e13: 1.6645999
     e20: -0.99999994
     e21: 0
     e22: 0.00000011920929
-    e23: 55.640003
+    e23: -0.009999976
     e30: 0
     e31: 0
     e32: 0
     e33: 1
-  previewWarpInEditMode: 1
+  previewWarpInEditMode: 0
   weightExponent: 7
   perspectiveDirections:
   - {x: 0, y: 0, z: -1}
@@ -2559,7 +2559,7 @@ MonoBehaviour:
   locationManager: {fileID: 2707013070861903875}
   warp: {fileID: 8877820364962276800}
   gains: {fileID: 4314470584865567513}
-  turnReset: {fileID: 2008546370863074341}
+  turnReset: {fileID: 0}
   stepSize: 0.35
   fullBendRadius: 0.2
   fadeIn: 3
@@ -2581,38 +2581,9 @@ MonoBehaviour:
   curve: {fileID: 401714059043694320}
   warp: {fileID: 8877820364962276800}
   locationManager: {fileID: 2707013070861903875}
-  turnReset: {fileID: 2008546370863074341}
+  turnReset: {fileID: 0}
   gains: {fileID: 4314470584865567513}
   folderName: CurveLogs
---- !u!114 &2008546370863074341
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6363199028930284736}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: acaba903654d64ddfa2d1f5b65c60702, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TwoOneTurnReset
-  locationManager: {fileID: 2707013070861903875}
-  boundaryThreshold: 0
-  minOutwardSpeed: 0.1
-  maxFacingAngle: 60
-  physicalTurn: 180
-  virtualTurn: 360
-  easing: 1
-  smoothingTime: 0.1
-  prompt: {fileID: 0}
-  backingUpWarning: {fileID: 0}
-  onResetStarted:
-    m_PersistentCalls:
-      m_Calls: []
-  onResetCompleted:
-    m_PersistentCalls:
-      m_Calls: []
-  tracker: {fileID: 0}
 --- !u!114 &4314470584865567513
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2641,6 +2612,26 @@ MonoBehaviour:
   smoothingFactor: 0.125
   rotationGainDeg: 0
   injectedRotationDeg: 0
+--- !u!114 &6753877470600859639
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6363199028930284736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4efff7da65efc924ca14774cfa2f80ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DataTracker
+  logInterval: 0.5
+  delimiter: ','
+  minStepDistance: 0.05
+  maxStepDistance: 1
+  folderName: DataLogs
+  fileName: DataLog
+  eventFileName: EventLog
+  logToConsole: 0
 --- !u!1 &6759913613734621951
 GameObject:
   m_ObjectHideFlags: 0

@@ -17,6 +17,13 @@ public class DataTracker : MonoBehaviour
     [Tooltip("Column separator. Use ';' if Danish Excel puts everything in one column when opening the file.")]
     public string delimiter = ",";
 
+    [Header("Distance walked")]
+    [Tooltip("Movement (metres, floor plane only) needed before it counts as walking. Filters out head sway/jitter while standing still.")]
+    public float minStepDistance = 0.05f;
+
+    [Tooltip("A single jump bigger than this (metres) is treated as a tracking glitch/recenter and is NOT counted.")]
+    public float maxStepDistance = 1.0f;
+
     [Header("Files")]
     [Tooltip("Sub-folder inside Application.persistentDataPath where the CSV files are saved (works in the Editor and in builds).")]
     public string folderName = "DataLogs";
@@ -35,18 +42,26 @@ public class DataTracker : MonoBehaviour
     private Thread logThread;
     private volatile bool running;
     private readonly object writeLock = new object();   // protects both StreamWriters
-    private readonly object snapLock = new object();    // protects snapPos/snapRot
-    private Vector3 snapPos, snapRot;                   // latest pose, written by Update               
-    private float snapCurvature;                        // NEW: PlaySpaceCurve.Curvature, written by Update
+    private readonly object snapLock = new object();    // protects snapPos/snapRot/snapDistance
+    private Vector3 snapPos, snapRot;                   // latest pose, written by Update
+    private double snapDistance;                        // latest total distance, written by Update
     private System.Diagnostics.Stopwatch clock;         // thread-safe time source
 
 	private Vector3 lastLoggedPos, lastLoggedRot;   // previous row's pose (log thread only)
+
+    // Distance walked (main thread only, copied to snapDistance for the log thread)
+    private double totalDistance;       // metres walked in the physical playspace (XZ plane)
+    private Vector2 distanceAnchor;     // last point that was counted
+    private bool hasAnchor;
+
+    /// <summary>Total physical distance walked (metres) since start or the last ResetDistance().</summary>
+    public float DistanceWalked => (float)totalDistance;
 
     void Start()
     {
         clock = System.Diagnostics.Stopwatch.StartNew();
         Application.runInBackground = true; // Keep running when the Unity window loses focus (e.g. Quest sleeps, Air Link drops)
-        
+
         IRLPos = LocationManager.IRLPos;
         Rot = LocationManager.IRLRot;
 
@@ -60,12 +75,10 @@ public class DataTracker : MonoBehaviour
         dataWriter = new StreamWriter(dataPath, false, new UTF8Encoding(true)) { AutoFlush = true };
         eventWriter = new StreamWriter(eventPath, false, new UTF8Encoding(true)) { AutoFlush = true };
 
-        WriteRow(dataWriter, "Time", "Clock", "Tracked", "PosX", "PosY", "PosZ", "RotX", "RotY", "RotZ", "Curvature");   // CHANGED: + Curvature
-        WriteRow(eventWriter, "Time", "Clock", "Event", "Value");   // CHANGED: + Value (only the Full Bend Radius row has one)
-        // NEW: the Full Bend Radius this respondent has, once, when the scene starts
-        WriteRow(eventWriter, FormatTime(), DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture), "Full Bend Radius",
-            PlaySpaceCurve.FullBendRadius.ToString("F4", CultureInfo.InvariantCulture));
-        
+        // DistanceWalked is added as the LAST column so existing column positions stay the same
+        WriteRow(dataWriter, "Time", "Clock", "Tracked", "PosX", "PosY", "PosZ", "RotX", "RotY", "RotZ", "DistanceWalked");
+        WriteRow(eventWriter, "Time", "Clock", "Event", "DistanceWalked");
+
         running = true;
         logThread = new Thread(LogLoop) { IsBackground = true };
         logThread.Start();
@@ -78,7 +91,45 @@ public class DataTracker : MonoBehaviour
     {
         IRLPos = LocationManager.IRLPos;
         Rot = LocationManager.IRLRot;
-        lock (snapLock) { snapPos = IRLPos; snapRot = Rot; snapCurvature = PlaySpaceCurve.Curvature; }   // CHANGED: + the curve's curvature
+
+        UpdateDistance(IRLPos);
+
+        lock (snapLock) { snapPos = IRLPos; snapRot = Rot; snapDistance = totalDistance; }
+    }
+
+    // Runs every frame. Only horizontal (XZ) movement counts, so head bob / crouching
+    // doesn't add distance. Movement is only added once the user has moved more than
+    // minStepDistance away from the last counted point, which filters head sway while
+    // standing still (and turning in place during a 2:1 reset).
+    private void UpdateDistance(Vector3 pos)
+    {
+        Vector2 flat = new Vector2(pos.x, pos.z);
+
+        if (!hasAnchor)
+        {
+            distanceAnchor = flat;
+            hasAnchor = true;
+            return;
+        }
+
+        float step = Vector2.Distance(flat, distanceAnchor);
+        if (step < minStepDistance) return;          // not enough movement yet -> wait
+
+        if (step <= maxStepDistance)
+            totalDistance += step;                   // normal walking
+        // else: tracking jump/recenter -> skip the jump, but continue from the new position
+
+        distanceAnchor = flat;
+    }
+
+    /// <summary>Sets the distance counter back to 0 (e.g. between conditions). Logged as an event.</summary>
+    [ContextMenu("Reset Distance")]
+    public void ResetDistance()
+    {
+        LogEvent("Distance reset");   // logs the distance BEFORE resetting
+        totalDistance = 0;
+        hasAnchor = false;
+        lock (snapLock) { snapDistance = 0; }
     }
 
     public void TrackStartReset()
@@ -102,16 +153,16 @@ public class DataTracker : MonoBehaviour
     private void LogData()
     {
 		Vector3 p, r;
-		float curvature;   // NEW
-		lock (snapLock) { p = snapPos; r = snapRot; curvature = snapCurvature; }   // CHANGED: + curvature
+        double dist;
+		lock (snapLock) { p = snapPos; r = snapRot; dist = snapDistance; }
 
         // Same pose as the previous row = headset asleep/off -> leave pose cells blank
 		bool frozen = (p == lastLoggedPos && r == lastLoggedRot);
 		lastLoggedPos = p;
 		lastLoggedRot = r;
 		bool tracked = !frozen;
-        
-        string px = "", py = "", pz = "", rx = "", ry = "", rz = "", curv = "";   // CHANGED: + curv
+
+        string px = "", py = "", pz = "", rx = "", ry = "", rz = "";
         if (tracked)
         {
             px = p.x.ToString("F4", CultureInfo.InvariantCulture);
@@ -120,7 +171,6 @@ public class DataTracker : MonoBehaviour
             rx = r.x.ToString("F4", CultureInfo.InvariantCulture);
             ry = r.y.ToString("F4", CultureInfo.InvariantCulture);
             rz = r.z.ToString("F4", CultureInfo.InvariantCulture);
-            curv = curvature.ToString("F4", CultureInfo.InvariantCulture);   // NEW: radians per metre walked, + = the curve bends right (blank when not tracked, like the pose)
         }
 
         lock (writeLock)
@@ -130,21 +180,26 @@ public class DataTracker : MonoBehaviour
                 FormatTime(),
                 DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture), // Wall-clock time, used to sync with heart rate/respiration data
                 tracked ? "1" : "0", // 1 = headset worn and tracked, 0 = not (pose is left blank when 0)
-                px, py, pz, rx, ry, rz, curv);   // CHANGED: + curv
+                px, py, pz, rx, ry, rz,
+                FormatDistance(dist)); // Cumulative, so it is filled in even when not tracked
         }
 
         if (logToConsole)
-            Debug.Log($"Pos: {p} Rot: {r}");
+            Debug.Log($"Pos: {p} Rot: {r} Distance: {dist:F2} m");
     }
 
-    // Events only get a time and the event name, no position/rotation
+    // Events get a time, the event name and the total distance at that moment
+    // (so distance between e.g. resets = difference between two event rows)
     private void LogEvent(string eventText)
     {
+        double dist;
+        lock (snapLock) { dist = snapDistance; }
+
         lock (writeLock)
         {
             if (eventWriter == null) return;
             WriteRow(eventWriter, FormatTime(), DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture),
-                eventText);
+                eventText, FormatDistance(dist));
         }
     }
 
@@ -152,7 +207,12 @@ public class DataTracker : MonoBehaviour
     {
         return (clock.ElapsedMilliseconds / 1000.0).ToString("F3", CultureInfo.InvariantCulture);
     }
-   
+
+    private static string FormatDistance(double metres)
+    {
+        return metres.ToString("F3", CultureInfo.InvariantCulture);
+    }
+
     private void WriteRow(StreamWriter writer, params string[] fields)
     {
         writer.WriteLine(string.Join(delimiter, fields));
@@ -189,6 +249,11 @@ public class DataTracker : MonoBehaviour
         running = false;
         if (logThread != null) { logThread.Join(1000); logThread = null; }
 
+        // Final total as the last event row (does nothing on the second call, writer is already null)
+        lock (snapLock) { snapDistance = totalDistance; }
+        LogEvent("Session ended");
+        Debug.Log($"Total distance walked: {totalDistance:F2} m");
+
         lock (writeLock)
         {
             if (dataWriter != null) { dataWriter.Flush(); dataWriter.Close(); dataWriter = null; }
@@ -196,4 +261,3 @@ public class DataTracker : MonoBehaviour
         }
     }
 }
- 
