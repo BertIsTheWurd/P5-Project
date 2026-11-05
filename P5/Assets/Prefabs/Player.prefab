@@ -2507,18 +2507,18 @@ MonoBehaviour:
   bendStartDistance: 30
   cam: {fileID: 7942602057603146702}
   levelToWorld:
-    e00: -0.00000011920929
+    e00: 1
     e01: 0
-    e02: -0.99999994
-    e03: -0.19000003
+    e02: -0
+    e03: 0.07
     e10: 0
     e11: 1
     e12: -0
-    e13: 1.6645999
-    e20: -0.99999994
+    e13: 1.1176
+    e20: 0
     e21: 0
-    e22: 0.00000011920929
-    e23: -0.009999976
+    e22: -1
+    e23: -3.52
     e30: 0
     e31: 0
     e32: 0
@@ -2559,7 +2559,7 @@ MonoBehaviour:
   locationManager: {fileID: 2707013070861903875}
   warp: {fileID: 8877820364962276800}
   gains: {fileID: 4314470584865567513}
-  turnReset: {fileID: 0}
+  turnReset: {fileID: 8614435762079227122}
   stepSize: 0.35
   fullBendRadius: 0.2
   fadeIn: 3

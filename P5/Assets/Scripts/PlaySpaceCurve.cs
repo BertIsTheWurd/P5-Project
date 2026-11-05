@@ -81,7 +81,11 @@ public class PlaySpaceCurve : MonoBehaviour
     float curvature;                  // NEW: how much the curve as shown turns per metre (1/r for the guide's arc), + = it bends right (for the curvature gain)
     float headingWeight = -1f;        // HEADING: the share of the bend for the way you are heading, smoothed; -1 = take the next as it is
 
-    void Awake() => FullBendRadius = fullBendRadius;   // NEW: Awake runs before every Start, so it is set before DataTracker reads it
+    void Awake() // NEW: Awake runs before every Start, so it is set before DataTracker reads it
+    {
+        fullBendRadius = Random.Range(2, 10) * 0.5f;
+        FullBendRadius = fullBendRadius;
+    }
 
     void Start()
     {
