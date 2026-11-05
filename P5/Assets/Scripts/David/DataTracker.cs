@@ -37,6 +37,7 @@ public class DataTracker : MonoBehaviour
     private readonly object writeLock = new object();   // protects both StreamWriters
     private readonly object snapLock = new object();    // protects snapPos/snapRot
     private Vector3 snapPos, snapRot;                   // latest pose, written by Update               
+    private float snapCurvature;                        // NEW: PlaySpaceCurve.Curvature, written by Update
     private System.Diagnostics.Stopwatch clock;         // thread-safe time source
 
 	private Vector3 lastLoggedPos, lastLoggedRot;   // previous row's pose (log thread only)
@@ -59,8 +60,11 @@ public class DataTracker : MonoBehaviour
         dataWriter = new StreamWriter(dataPath, false, new UTF8Encoding(true)) { AutoFlush = true };
         eventWriter = new StreamWriter(eventPath, false, new UTF8Encoding(true)) { AutoFlush = true };
 
-        WriteRow(dataWriter, "Time", "Clock", "Tracked", "PosX", "PosY", "PosZ", "RotX", "RotY", "RotZ");
-        WriteRow(eventWriter, "Time", "Clock", "Event");
+        WriteRow(dataWriter, "Time", "Clock", "Tracked", "PosX", "PosY", "PosZ", "RotX", "RotY", "RotZ", "Curvature");   // CHANGED: + Curvature
+        WriteRow(eventWriter, "Time", "Clock", "Event", "Value");   // CHANGED: + Value (only the Full Bend Radius row has one)
+        // NEW: the Full Bend Radius this respondent has, once, when the scene starts
+        WriteRow(eventWriter, FormatTime(), DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture), "Full Bend Radius",
+            PlaySpaceCurve.FullBendRadius.ToString("F4", CultureInfo.InvariantCulture));
         
         running = true;
         logThread = new Thread(LogLoop) { IsBackground = true };
@@ -74,7 +78,7 @@ public class DataTracker : MonoBehaviour
     {
         IRLPos = LocationManager.IRLPos;
         Rot = LocationManager.IRLRot;
-        lock (snapLock) { snapPos = IRLPos; snapRot = Rot; }
+        lock (snapLock) { snapPos = IRLPos; snapRot = Rot; snapCurvature = PlaySpaceCurve.Curvature; }   // CHANGED: + the curve's curvature
     }
 
     public void TrackStartReset()
@@ -98,7 +102,8 @@ public class DataTracker : MonoBehaviour
     private void LogData()
     {
 		Vector3 p, r;
-		lock (snapLock) { p = snapPos; r = snapRot; }
+		float curvature;   // NEW
+		lock (snapLock) { p = snapPos; r = snapRot; curvature = snapCurvature; }   // CHANGED: + curvature
 
         // Same pose as the previous row = headset asleep/off -> leave pose cells blank
 		bool frozen = (p == lastLoggedPos && r == lastLoggedRot);
@@ -106,7 +111,7 @@ public class DataTracker : MonoBehaviour
 		lastLoggedRot = r;
 		bool tracked = !frozen;
         
-        string px = "", py = "", pz = "", rx = "", ry = "", rz = "";
+        string px = "", py = "", pz = "", rx = "", ry = "", rz = "", curv = "";   // CHANGED: + curv
         if (tracked)
         {
             px = p.x.ToString("F4", CultureInfo.InvariantCulture);
@@ -115,6 +120,7 @@ public class DataTracker : MonoBehaviour
             rx = r.x.ToString("F4", CultureInfo.InvariantCulture);
             ry = r.y.ToString("F4", CultureInfo.InvariantCulture);
             rz = r.z.ToString("F4", CultureInfo.InvariantCulture);
+            curv = curvature.ToString("F4", CultureInfo.InvariantCulture);   // NEW: radians per metre walked, + = the curve bends right (blank when not tracked, like the pose)
         }
 
         lock (writeLock)
@@ -124,7 +130,7 @@ public class DataTracker : MonoBehaviour
                 FormatTime(),
                 DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture), // Wall-clock time, used to sync with heart rate/respiration data
                 tracked ? "1" : "0", // 1 = headset worn and tracked, 0 = not (pose is left blank when 0)
-                px, py, pz, rx, ry, rz);
+                px, py, pz, rx, ry, rz, curv);   // CHANGED: + curv
         }
 
         if (logToConsole)
@@ -190,3 +196,4 @@ public class DataTracker : MonoBehaviour
         }
     }
 }
+ 

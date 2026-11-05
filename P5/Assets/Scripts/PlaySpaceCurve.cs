@@ -40,6 +40,10 @@ public class PlaySpaceCurve : MonoBehaviour
     public PosGainCalculator gains;   // GAINS
     [Tooltip("While it resets, the curve straightens. If left empty it is looked for next to LocationManager.")]
     public TwoOneTurnReset turnReset;   // RESET
+    // NEW: the curvature of the curve as shown (curvature, below), for DataTracker: radians per metre walked in the room, + = it bends right
+    public static float Curvature { get; private set; }
+    // NEW: Full Bend Radius as it is when the scene starts, for DataTracker
+    public static float FullBendRadius { get; private set; }
 
     [Tooltip("Metres the player walks before their walking direction is measured again. The curve then turns towards the new direction.")]
     [SerializeField, Min(0.05f)] float stepSize = 0.5f;
@@ -76,6 +80,8 @@ public class PlaySpaceCurve : MonoBehaviour
     float stepWalked, stepTurn;       // MIDDLE-OUT: metres walked, and radians turned with the curve, since walkDir was measured
     float curvature;                  // NEW: how much the curve as shown turns per metre (1/r for the guide's arc), + = it bends right (for the curvature gain)
     float headingWeight = -1f;        // HEADING: the share of the bend for the way you are heading, smoothed; -1 = take the next as it is
+
+    void Awake() => FullBendRadius = fullBendRadius;   // NEW: Awake runs before every Start, so it is set before DataTracker reads it
 
     void Start()
     {
@@ -284,6 +290,7 @@ public class PlaySpaceCurve : MonoBehaviour
             curvature = bend / length;                             // NEW: for the curvature gain (1/r for the guide's arc)
             warp.SetCurve(g / Mathf.Abs(curvature), Mathf.Abs(bend), Mathf.Sign(bend), Vector3.zero, g * shownB1, g * shownB2, g * shownB3);
         }
+        Curvature = curvature;                                     // NEW: for DataTracker
     }
 
     // SPEED: a point on the curve as shown, at t (0 to 1). B0 is the origin, so it drops out.
