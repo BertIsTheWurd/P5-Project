@@ -5,8 +5,9 @@ public class LocationManager : MonoBehaviour
 {
     [Header("Stuff you can change :)")]
     [Tooltip("Length and width of the physical playspace in metres (not radius). " +
-             "Player can only move half of this from the centre before hitting the edge.")]
-    [SerializeField] Vector2 playSpaceSize = new Vector2(3.5f, 3.5f);
+             "Player can only move half of this from the centre before hitting the edge. " +
+             "The 2:1 reset starts when the player walks out of it.")]
+    [SerializeField] Vector2 playSpaceSize = new Vector2(3.5f, 3.5f);   // CHANGED: the freeze zone is gone, the reset starts at this edge
     public Transform playerTransform;
 
     // Static so other scripts can keep using LocationManager.playSpace.
@@ -45,5 +46,15 @@ public class LocationManager : MonoBehaviour
         // correctly (including rotation), so read it straight from the camera.
         combinedPos = cameraTransform.position;
         combinedRot = cameraTransform.eulerAngles;
+    }
+
+    // Draws the play space around the rig origin, which is the centre IRLPos is measured from.
+    // It follows the rig when it's moved or rotated.
+    void OnDrawGizmos()
+    {
+        Gizmos.color = Color.green;
+        Gizmos.matrix = Matrix4x4.TRS(transform.position, transform.rotation, Vector3.one);
+        Gizmos.DrawWireCube(new Vector3(0f, 0.01f, 0f), new Vector3(playSpaceSize.x, 0f, playSpaceSize.y));
+        Gizmos.matrix = Matrix4x4.identity;
     }
 }

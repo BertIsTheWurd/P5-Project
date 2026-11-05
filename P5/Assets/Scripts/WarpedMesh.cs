@@ -28,7 +28,7 @@ public class WarpedMesh : MonoBehaviour
         // Unity culls using the UNWARPED mesh bounds, but the warp moves vertices outside them.
         // Expanding the bounds makes Unity draw the object whenever its warped version could be in view.
         Bounds b = meshFilter.sharedMesh.bounds;   // local space, unwarped
-        b.Expand(2f * boundsMargin);               // Expand adds to the full size, so 2x = margin on each side
+        b.Expand(4f * boundsMargin);               // Expand adds to the full size, so 2x = margin on each side
         meshRenderer.localBounds = b;              // overrides the bounds used for culling (Unity 2021.2+)
     }
     
@@ -45,7 +45,7 @@ public class WarpedMesh : MonoBehaviour
         if (meshFilter != null && meshFilter.sharedMesh != null)
         {
             Bounds b = meshFilter.sharedMesh.bounds;   // local space, unwarped
-            b.Expand(2f * boundsMargin);               // Expand adds to the full size, so 2x = margin on each side
+            b.Expand(4f * boundsMargin);               // Expand adds to the full size, so 2x = margin on each side
             renderer.localBounds = b;                  // overrides the culling bounds only, the mesh asset is untouched
         }
     }
