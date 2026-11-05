@@ -2152,7 +2152,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 401714059043694320, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: fadeIn
-      value: 1
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 2048265996183407559, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2194,29 +2194,9 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2707013070861903875, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: playSpaceSize.x
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 2707013070861903875, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: playSpaceSize.y
-      value: 3
-      objectReference: {fileID: 0}
     - target: {fileID: 6363199028930284736, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
       propertyPath: m_Name
       value: Player
-      objectReference: {fileID: 0}
-    - target: {fileID: 8877820364962276800, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: levelToWorld.e03
-      value: -0.19000003
-      objectReference: {fileID: 0}
-    - target: {fileID: 8877820364962276800, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: levelToWorld.e13
-      value: 1.6645999
-      objectReference: {fileID: 0}
-    - target: {fileID: 8877820364962276800, guid: 3e05a34bddc104a41bed3c8829ab30be, type: 3}
-      propertyPath: levelToWorld.e23
-      value: -0.009999976
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

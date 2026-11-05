@@ -2602,30 +2602,30 @@ MonoBehaviour:
   r: 10
   circularArchAngle: 45
   perspectiveCount: 8
-  verticalBend: 0
+  verticalBend: 1
   verticalRadius: 100
   verticalArchAngle: 45
   bendStartDistance: 30
   cam: {fileID: 7942602057603146702}
   levelToWorld:
-    e00: 1
+    e00: -0.00000011920929
     e01: 0
-    e02: -0
-    e03: 0.07
+    e02: -0.99999994
+    e03: -0.19000003
     e10: 0
     e11: 1
     e12: -0
-    e13: 1.1176
-    e20: 0
+    e13: 1.6645999
+    e20: -0.99999994
     e21: 0
-    e22: -1
-    e23: -3.52
+    e22: 0.00000011920929
+    e23: -0.009999976
     e30: 0
     e31: 0
     e32: 0
     e33: 1
   previewWarpInEditMode: 1
-  weightExponent: 6
+  weightExponent: 7
   perspectiveDirections:
   - {x: 0, y: 0, z: -1}
   - {x: -0.7071068, y: 0, z: -0.7071067}
@@ -2661,9 +2661,9 @@ MonoBehaviour:
   warp: {fileID: 8877820364962276800}
   gains: {fileID: 4314470584865567513}
   turnReset: {fileID: 2008546370863074341}
-  stepSize: 0.2
+  stepSize: 0.35
   fullBendRadius: 0.2
-  fadeIn: 3
+  fadeIn: 1
   headingFade: 1
   turnSpeed: 90
   pointSpeed: 2
