@@ -1,5 +1,6 @@
 using UnityEngine;
 
+// This Works
 // Reshapes WarpCalculator's base curve every frame from where the player is in the play space.
 // MIDDLE-OUT (replaces l2 at the wall): the further you are from the middle of the play space (S),
 //      the harder the curve bends you back towards it.
@@ -83,7 +84,7 @@ public class PlaySpaceCurve : MonoBehaviour
 
     void Awake() // NEW: Awake runs before every Start, so it is set before DataTracker reads it
     {
-        fullBendRadius = Random.Range(2, 10) * 0.5f;
+        //fullBendRadius = Random.Range(2, 10) * 0.5f;
         FullBendRadius = fullBendRadius;
     }
 
