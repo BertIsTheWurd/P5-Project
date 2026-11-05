@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Events;
 
 /// 2:1 turn reset that uses LocationManager for the player's real-world position.
-/// Trigger: the player is within `boundaryThreshold` of the outer edge of the curve-freezing zone, walking towards it, AND facing it.
+/// Trigger: the player is within `boundaryThreshold` of the play space's edge, walking towards it, AND facing it.
 
 [DefaultExecutionOrder(100)] // run after LocationManager has updated this frame
 public class TwoOneTurnReset : MonoBehaviour
@@ -10,8 +10,8 @@ public class TwoOneTurnReset : MonoBehaviour
     public LocationManager locationManager;
 
     [Header("Trigger")]
-    [Tooltip("Metres before the outer edge of the curve-freezing zone. 0 = reset as soon as the player leaves the zone.")]
-    [Min(0f)] public float boundaryThreshold = 0f;  // CHANGED: measured from the freeze zone's outer edge, not the wall
+    [Tooltip("Metres before the play space's edge. 0 = reset as soon as the player walks out of the play space.")]
+    [Min(0f)] public float boundaryThreshold = 0f;  // CHANGED: measured from the play space's edge (the freeze zone is gone)
     [Min(0f)] public float minOutwardSpeed = 0.1f;    // m/s, ignores small head sway
     [Tooltip("Player must be looking within this angle of the wall to trigger a reset.")]
     [Range(0f, 90f)] public float maxFacingAngle = 60f;
@@ -82,7 +82,7 @@ public class TwoOneTurnReset : MonoBehaviour
         for (int axis = 0; axis < 2; axis++)
         {
             float coord = axis == 0 ? p.x : p.z;
-            float h     = (axis == 0 ? half.x : half.y) + LocationManager.freezeZone;   // CHANGED: the freeze zone's outer edge
+            float h     = axis == 0 ? half.x : half.y;   // CHANGED: the play space's edge (the freeze zone is gone)
             if (h - Mathf.Abs(coord) >= boundaryThreshold) continue;    // not near this wall
 
             float side          = Mathf.Sign(coord);                           // which of the two walls

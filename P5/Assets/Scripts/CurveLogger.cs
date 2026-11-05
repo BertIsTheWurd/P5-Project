@@ -17,6 +17,8 @@ public class CurveLogger : MonoBehaviour
     public LocationManager locationManager;
     [Tooltip("Optional. If left empty it is looked for on the same GameObject.")]
     public TwoOneTurnReset turnReset;
+    [Tooltip("Optional. If left empty it is looked for on the same GameObject.")]
+    public PosGainCalculator gains;
     [Tooltip("Folder for the logs, next to the Assets folder.")]
     public string folderName = "CurveLogs";
 
@@ -26,9 +28,10 @@ public class CurveLogger : MonoBehaviour
     {
         ("hasL1", Kind.Bool), ("walkDir", Kind.XZ), ("frameDir", Kind.XZ), ("lastStepPos", Kind.XZ),
         ("progress", Kind.XZ), ("walked", Kind.Float), ("stepWalked", Kind.Float), ("stepTurn", Kind.Float), ("corner", Kind.Float),
-        ("side", Kind.Float), ("curvature", Kind.Float), ("lastP", Kind.XZ), ("lastI", Kind.XZ)
+        ("side", Kind.Float), ("curvature", Kind.Float), ("lastP", Kind.XZ), ("lastI", Kind.XZ), ("headingWeight", Kind.Float)
     };
-    static readonly string[] CurveSettings = { "stepSize", "fullBendRadius", "turnSpeed", "pointSpeed", "curvatureGain" };
+    static readonly string[] CurveSettings = { "stepSize", "fullBendRadius", "fadeIn", "turnSpeed", "pointSpeed", "headingFade" };
+    static readonly string[] GainSettings = { "curvatureGain", "translationGain", "rotationGain" };
     static readonly string[] WarpSettings = { "perspectiveCount", "weightExponent", "verticalBend", "verticalRadius", "verticalArchAngle", "bendStartDistance" };
     const BindingFlags AnyField = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
@@ -45,6 +48,7 @@ public class CurveLogger : MonoBehaviour
         if (warp == null) warp = GetComponent<WarpCalculator>();
         if (locationManager == null) locationManager = GetComponent<LocationManager>();
         if (turnReset == null) turnReset = GetComponent<TwoOneTurnReset>();
+        if (gains == null) gains = GetComponent<PosGainCalculator>();
         if (curve == null || warp == null || locationManager == null)
         {
             Debug.LogWarning("CurveLogger: put it on the Player, next to PlaySpaceCurve, WarpCalculator and LocationManager (or drag them in).");
@@ -72,10 +76,15 @@ public class CurveLogger : MonoBehaviour
     void WriteHeader()
     {
         writer.WriteLine("# CurveLogger " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + ", Unity " + Application.unityVersion);
-        writer.WriteLine("# playSpace " + F(LocationManager.playSpace.x) + " " + F(LocationManager.playSpace.y) + ", freezeZone " + F(LocationManager.freezeZone));
+        writer.WriteLine("# playSpace " + F(LocationManager.playSpace.x) + " " + F(LocationManager.playSpace.y));
         line.Length = 0;
         line.Append("# PlaySpaceCurve");
         foreach (string s in CurveSettings) line.Append(' ').Append(s).Append(' ').Append(Setting(curve, s));
+        writer.WriteLine(line.ToString());
+        line.Length = 0;
+        line.Append("# PosGainCalculator");
+        if (gains == null) line.Append(" missing");
+        else foreach (string s in GainSettings) line.Append(' ').Append(s).Append(' ').Append(Setting(gains, s));
         writer.WriteLine(line.ToString());
         line.Length = 0;
         line.Append("# WarpCalculator");
