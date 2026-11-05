@@ -198,6 +198,10 @@ public class PluxDeviceManager
     private volatile object DoubleCheckLock = null;
     private int currThreadNumber = 0;
 
+    // ADDED: when true, the data callback runs directly on the acquisition thread, once per frame,
+    // instead of being queued for the main thread. The callback must then be thread-safe and must not touch Unity objects.
+    public bool DeliverFramesOnAcquisitionThread = false;
+
     // Contructor.
     // scanResultsCallback -> Callback function that will be invoked once the Bluetooth scan for PLUX devices ends.
     // connectionDoneCallback -> Callback function that will be invoked once a connection with a PLUX device is established.
@@ -532,6 +536,13 @@ public class PluxDeviceManager
 
             // Check if an exception was raised.
             if (!IsExceptionInBuffer()) { 
+                // ADDED: direct delivery, see DeliverFramesOnAcquisitionThread.
+                if (DeliverFramesOnAcquisitionThread)
+                {
+                    callbackPointer.onRawFrameReference(nSeq, dataArray);
+                    return;
+                }
+
                 // Send data (RAW frames) to the MAIN THREAD.
                 UnityThreadHelper.Dispatcher.Dispatch(() => callbackPointer.onRawFrameReference(nSeq, dataArray));
             }
@@ -984,3 +995,4 @@ public class PluxDeviceManager
         return devFound;
     }
 }
+ 

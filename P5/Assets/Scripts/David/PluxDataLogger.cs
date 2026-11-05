@@ -28,6 +28,9 @@ public class PluxDataLogger : MonoBehaviour
     [Tooltip("Samples per second per channel. Time in the CSV is calculated as nSeq / samplingRate.")]
     public int samplingRate = 100;
 
+    [Tooltip("biosignalsplux only: rate of CH2 in Hz. CH1 uses Sampling Rate. Should divide Sampling Rate evenly, e.g. 1000 and 100.")]
+    public int channel2Rate = 100;   // NEW
+
     [Tooltip("Resolution per sample in bits (8 or 16).")]
     public int resolution = 16;
 
@@ -56,6 +59,10 @@ public class PluxDataLogger : MonoBehaviour
     [Tooltip("Also print one row per second to the Unity console.")]
     public bool logToConsole = false;
 
+    [Header("Session")]   // NEW
+    [Tooltip("DataTracker to share the session with: the Time column and events use its clock. Found automatically if left empty.")]
+    public DataTracker dataTracker;
+
     private const int Hybrid8PID = 517;
     private const int BiosignalspluxPID = 513;
     private const int MaxLedIntensity = 255;
@@ -67,12 +74,20 @@ public class PluxDataLogger : MonoBehaviour
     private StreamWriter writer;
     private readonly StringBuilder row = new StringBuilder(256);
     private string[] columnNames;
-    private bool acquiring;
+    private volatile bool acquiring;   // CHANGED: volatile, OnDataReceived reads it on the acquisition thread
     private bool shutDown;
     private int activeSamplingRate = 100;
     private int firstSeq;
+    private double sessionOffset;      // NEW: DataTracker's time at the first sample
+    private int channel2Divisor = 1;   // NEW
     private DateTime startClock;
     private float lastFlushTime;
+
+    // NEW: frames wait here until Update writes them
+    private struct Frame { public int seq; public int[] data; }
+    private readonly object frameLock = new object();
+    private List<Frame> incomingFrames = new List<Frame>(4096);
+    private List<Frame> framesToWrite = new List<Frame>(4096);
 
     /**
      * =================================================================================
@@ -83,6 +98,8 @@ public class PluxDataLogger : MonoBehaviour
     private void Start()
     {
         pluxDevManager = new PluxDeviceManager(OnScanResults, OnConnectionDone, OnAcquisitionStarted, OnDataReceived, OnEventDetected, OnExceptionRaised);
+        pluxDevManager.DeliverFramesOnAcquisitionThread = true;   // NEW: needs the patched PluxDeviceManager.cs
+        if (dataTracker == null) dataTracker = FindAnyObjectByType<DataTracker>();   // NEW
 
         // Creates a log file from the PLUX API in the root of the project (useful for debugging).
         pluxDevManager.WelcomeFunctionUnity();
@@ -98,6 +115,8 @@ public class PluxDataLogger : MonoBehaviour
 
     private void Update()
     {
+        WriteQueuedFrames();   // NEW
+
         // Flush now and then instead of on every row (a row can arrive 1000 times per second).
         if (writer != null && Time.unscaledTime - lastFlushTime >= flushIntervalSeconds)
         {
@@ -149,6 +168,7 @@ public class PluxDataLogger : MonoBehaviour
             Debug.LogWarning("PLUX: error while stopping the acquisition: " + exc.Message);
         }
 
+        WriteQueuedFrames();   // NEW
         CloseFile();
     }
 
@@ -158,8 +178,8 @@ public class PluxDataLogger : MonoBehaviour
      * =================================================================================
      */
 
-    // All callbacks below are invoked on the Unity main thread (PluxDeviceManager dispatches them),
-    // so the StreamWriter can be used without locks.
+    // All callbacks below except OnDataReceived are invoked on the Unity main thread (PluxDeviceManager dispatches them).
+    // The StreamWriter is only used on the main thread, so it needs no locks.
 
     private void OnScanResults(List<string> devices)
     {
@@ -216,20 +236,49 @@ public class PluxDataLogger : MonoBehaviour
         }
     }
 
+    // CHANGED: this now runs on the acquisition thread, up to 1000 times per second, so it only queues the frame.
     private void OnDataReceived(int nSeq, int[] data)
     {
-        // Samples can still arrive in the queue after the acquisition was stopped.
+        // Samples can still arrive after the acquisition was stopped.
         if (!acquiring) return;
 
+        lock (frameLock) { incomingFrames.Add(new Frame { seq = nSeq, data = data }); }
+    }
+
+    // NEW: writes the queued frames on the main thread.
+    private void WriteQueuedFrames()
+    {
+        lock (frameLock)
+        {
+            List<Frame> filled = incomingFrames;
+            incomingFrames = framesToWrite;
+            framesToWrite = filled;
+        }
+
+        bool fileFailed = false;
+        foreach (Frame frame in framesToWrite)
+        {
+            if (writer == null && !acquiring) break;   // Left over after the file was closed
+
+            if (!WriteFrame(frame.seq, frame.data))
+            {
+                fileFailed = true;
+                break;
+            }
+        }
+        framesToWrite.Clear();
+
+        if (fileFailed) StopLogging();
+    }
+
+    // CHANGED: this is the old body of OnDataReceived. Returns false if the CSV file could not be created.
+    private bool WriteFrame(int nSeq, int[] data)
+    {
         // The file is created when the first sample arrives, so a failed start never leaves an empty file.
         if (writer == null)
         {
             OpenFile(nSeq, data.Length);
-            if (writer == null)
-            {
-                StopLogging();
-                return;
-            }
+            if (writer == null) return false;
         }
 
         // Time comes from the sample number, NOT from Time.time: samples arrive in bursts (once per frame),
@@ -238,12 +287,17 @@ public class PluxDataLogger : MonoBehaviour
 
         row.Clear();
         row.Append(nSeq).Append(delimiter)
-           .Append(seconds.ToString("F4", CultureInfo.InvariantCulture)).Append(delimiter)
+           .Append((sessionOffset + seconds).ToString("F4", CultureInfo.InvariantCulture)).Append(delimiter)   // CHANGED: + sessionOffset
            .Append(startClock.AddSeconds(seconds).ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture));
 
         for (int i = 0; i < data.Length; i++)
         {
-            row.Append(delimiter).Append(data[i].ToString(CultureInfo.InvariantCulture));
+            row.Append(delimiter);
+
+            // NEW: CH2 repeats its last value between updates, so those cells stay blank
+            if (i == 1 && nSeq % channel2Divisor != 0) continue;
+
+            row.Append(data[i].ToString(CultureInfo.InvariantCulture));
         }
 
         writer.WriteLine(row.ToString());
@@ -252,6 +306,8 @@ public class PluxDataLogger : MonoBehaviour
         {
             Debug.Log("PLUX " + row);
         }
+
+        return true;
     }
 
     private void OnEventDetected(PluxDeviceManager.PluxEvent pluxEvent)
@@ -260,9 +316,11 @@ public class PluxDataLogger : MonoBehaviour
         if (disconnectEvent != null)
         {
             Debug.LogError("PLUX: the connection to the device was interrupted (" + disconnectEvent.reason + "). The CSV file is saved with the data collected so far.");
+            if (dataTracker != null) dataTracker.LogEvent("PLUX connection lost: " + disconnectEvent.reason);   // NEW
 
             acquiring = false;
             pluxDevManager.StopAcquisitionUnity(-1);
+            WriteQueuedFrames();   // NEW
             CloseFile();
         }
     }
@@ -344,9 +402,12 @@ public class PluxDataLogger : MonoBehaviour
         }
         else if (productId == BiosignalspluxPID)
         {
-            // CH1 and CH2: analog sensors.
+            // CH1 and CH2: analog sensors. CHANGED: CH2 runs at channel2Rate.
+            channel2Divisor = Mathf.Max(1, samplingRate / Mathf.Max(1, channel2Rate));
+            Debug.Log("PLUX: CH1 at " + samplingRate + " Hz, CH2 at " + (samplingRate / channel2Divisor) + " Hz.");
+
             sources.Add(new PluxDeviceManager.PluxSource(1, 1, resolution, 0x01));
-            sources.Add(new PluxDeviceManager.PluxSource(2, 1, resolution, 0x01));
+            sources.Add(new PluxDeviceManager.PluxSource(2, channel2Divisor, resolution, 0x01));
         }
         else
         {
@@ -402,6 +463,13 @@ public class PluxDataLogger : MonoBehaviour
     {
         firstSeq = firstSequenceNumber;
         startClock = DateTime.Now;
+
+        // NEW: start Time from DataTracker's clock, so this file lines up with DataLog and EventLog
+        if (dataTracker != null)
+        {
+            sessionOffset = dataTracker.SessionTime;
+            dataTracker.LogEvent("PLUX first sample");
+        }
 
         // If the number of values does not match the expected columns, fall back to generic names instead of writing a wrong header.
         string[] names = columnNames;
@@ -463,6 +531,7 @@ public class PluxDataLogger : MonoBehaviour
             Debug.Log("PLUX: device already disconnected when the application quit.");
         }
 
+        WriteQueuedFrames();   // NEW
         CloseFile();
     }
 
