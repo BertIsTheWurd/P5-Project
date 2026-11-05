@@ -284,7 +284,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TwoOneTurnReset
   locationManager: {fileID: 2707013070861903875}
-  boundaryThreshold: 0.5
+  boundaryThreshold: 0
   minOutwardSpeed: 0.1
   maxFacingAngle: 60
   physicalTurn: 180
@@ -2374,6 +2374,7 @@ GameObject:
   - component: {fileID: 7610941292858991420}
   - component: {fileID: 4314470584865567513}
   - component: {fileID: 6753877470600859639}
+  - component: {fileID: 7477810646429854906}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -2632,6 +2633,34 @@ MonoBehaviour:
   fileName: DataLog
   eventFileName: EventLog
   logToConsole: 0
+--- !u!114 &7477810646429854906
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6363199028930284736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abef68fd26411a647987552135324f4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PluxDataLogger
+  domain: BTH
+  deviceMacAddress: 
+  startAutomatically: 1
+  retryDelaySeconds: 5
+  samplingRate: 1000
+  channel2Rate: 100
+  resolution: 16
+  redLedIntensityPercent: 50
+  infraredLedIntensityPercent: 50
+  logImu: 1
+  delimiter: ','
+  folderName: PluxLogs
+  fileName: PluxLog
+  flushIntervalSeconds: 1
+  logToConsole: 0
+  dataTracker: {fileID: 0}
 --- !u!1 &6759913613734621951
 GameObject:
   m_ObjectHideFlags: 0

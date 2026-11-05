@@ -42,9 +42,10 @@ public class DataTracker : MonoBehaviour
     private Thread logThread;
     private volatile bool running;
     private readonly object writeLock = new object();   // protects both StreamWriters
-    private readonly object snapLock = new object();    // protects snapPos/snapRot/snapDistance
+    private readonly object snapLock = new object();    // protects snapPos/snapRot/snapDistance/snapCurvature
     private Vector3 snapPos, snapRot;                   // latest pose, written by Update
     private double snapDistance;                        // latest total distance, written by Update
+    private float snapCurvature;                        // NEW: PlaySpaceCurve.Curvature, written by Update
     private System.Diagnostics.Stopwatch clock;         // thread-safe time source
 
 	private Vector3 lastLoggedPos, lastLoggedRot;   // previous row's pose (log thread only)
@@ -56,6 +57,9 @@ public class DataTracker : MonoBehaviour
 
     /// <summary>Total physical distance walked (metres) since start or the last ResetDistance().</summary>
     public float DistanceWalked => (float)totalDistance;
+
+    /// <summary>NEW: seconds on the same clock as the Time columns. PluxDataLogger uses this to line its CSV up with these ones.</summary>
+    public double SessionTime => clock != null ? clock.Elapsed.TotalSeconds : 0.0;
 
     void Start()
     {
@@ -76,8 +80,13 @@ public class DataTracker : MonoBehaviour
         eventWriter = new StreamWriter(eventPath, false, new UTF8Encoding(true)) { AutoFlush = true };
 
         // DistanceWalked is added as the LAST column so existing column positions stay the same
-        WriteRow(dataWriter, "Time", "Clock", "Tracked", "PosX", "PosY", "PosZ", "RotX", "RotY", "RotZ", "DistanceWalked");
-        WriteRow(eventWriter, "Time", "Clock", "Event", "DistanceWalked");
+        WriteRow(dataWriter, "Time", "Clock", "Tracked", "PosX", "PosY", "PosZ", "RotX", "RotY", "RotZ", "Curvature", "DistanceWalked");
+        WriteRow(eventWriter, "Time", "Clock", "Event", "Value", "DistanceWalked");   // Only the Full Bend Radius row has a Value
+        // NEW: the Full Bend Radius this respondent has, once, when the scene starts
+        WriteRow(eventWriter, FormatTime(), DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture), "Full Bend Radius",
+            PlaySpaceCurve.FullBendRadius.ToString("F4", CultureInfo.InvariantCulture), FormatDistance(0));
+
+        snapCurvature = PlaySpaceCurve.Curvature;   // So the first row, written before the first Update, has a real value
 
         running = true;
         logThread = new Thread(LogLoop) { IsBackground = true };
@@ -94,7 +103,7 @@ public class DataTracker : MonoBehaviour
 
         UpdateDistance(IRLPos);
 
-        lock (snapLock) { snapPos = IRLPos; snapRot = Rot; snapDistance = totalDistance; }
+        lock (snapLock) { snapPos = IRLPos; snapRot = Rot; snapDistance = totalDistance; snapCurvature = PlaySpaceCurve.Curvature; }
     }
 
     // Runs every frame. Only horizontal (XZ) movement counts, so head bob / crouching
@@ -154,7 +163,8 @@ public class DataTracker : MonoBehaviour
     {
 		Vector3 p, r;
         double dist;
-		lock (snapLock) { p = snapPos; r = snapRot; dist = snapDistance; }
+		float curvature;
+		lock (snapLock) { p = snapPos; r = snapRot; dist = snapDistance; curvature = snapCurvature; }
 
         // Same pose as the previous row = headset asleep/off -> leave pose cells blank
 		bool frozen = (p == lastLoggedPos && r == lastLoggedRot);
@@ -163,6 +173,7 @@ public class DataTracker : MonoBehaviour
 		bool tracked = !frozen;
 
         string px = "", py = "", pz = "", rx = "", ry = "", rz = "";
+        string curv = curvature.ToString("F4", CultureInfo.InvariantCulture);   // Radians per metre walked, + = the curve bends right. Always filled in, also when not tracked
         if (tracked)
         {
             px = p.x.ToString("F4", CultureInfo.InvariantCulture);
@@ -180,7 +191,7 @@ public class DataTracker : MonoBehaviour
                 FormatTime(),
                 DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture), // Wall-clock time, used to sync with heart rate/respiration data
                 tracked ? "1" : "0", // 1 = headset worn and tracked, 0 = not (pose is left blank when 0)
-                px, py, pz, rx, ry, rz,
+                px, py, pz, rx, ry, rz, curv,
                 FormatDistance(dist)); // Cumulative, so it is filled in even when not tracked
         }
 
@@ -190,7 +201,7 @@ public class DataTracker : MonoBehaviour
 
     // Events get a time, the event name and the total distance at that moment
     // (so distance between e.g. resets = difference between two event rows)
-    private void LogEvent(string eventText)
+    public void LogEvent(string eventText)   // CHANGED: public, PluxDataLogger logs here too
     {
         double dist;
         lock (snapLock) { dist = snapDistance; }
@@ -199,7 +210,7 @@ public class DataTracker : MonoBehaviour
         {
             if (eventWriter == null) return;
             WriteRow(eventWriter, FormatTime(), DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture),
-                eventText, FormatDistance(dist));
+                eventText, "", FormatDistance(dist));   // "" = the Value column
         }
     }
 
