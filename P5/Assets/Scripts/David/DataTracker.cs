@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -11,8 +12,11 @@ public class DataTracker : MonoBehaviour
     public static Vector3 Rot;
 
     [Header("Logging")]
-    [Tooltip("Seconds between each logged row. Higher = fewer entries.")]
+    [Tooltip("Seconds between writes to disk. DataLog gets one row per Unity frame, whatever this is set to.")]
     public float logInterval = 0.5f;
+
+    [Tooltip("The headset counts as not tracked once its pose has not changed for this many seconds.")]
+    public float frozenAfterSeconds = 0.25f;
 
     [Tooltip("Column separator. Use ';' if Danish Excel puts everything in one column when opening the file.")]
     public string delimiter = ",";
@@ -42,13 +46,28 @@ public class DataTracker : MonoBehaviour
     private Thread logThread;
     private volatile bool running;
     private readonly object writeLock = new object();   // protects both StreamWriters
-    private readonly object snapLock = new object();    // protects snapPos/snapRot/snapDistance/snapCurvature
-    private Vector3 snapPos, snapRot;                   // latest pose, written by Update
+    private readonly object snapLock = new object();    // protects snapDistance
     private double snapDistance;                        // latest total distance, written by Update
-    private float snapCurvature;                        // NEW: PlaySpaceCurve.Curvature, written by Update
     private System.Diagnostics.Stopwatch clock;         // thread-safe time source
 
-	private Vector3 lastLoggedPos, lastLoggedRot;   // previous row's pose (log thread only)
+    // One row per Unity frame: Update queues them, the log thread writes them
+    private struct PoseRow
+    {
+        public double time;
+        public DateTime wallClock;
+        public bool tracked;
+        public Vector3 pos, rot;
+        public float curvature;
+        public double distance;
+    }
+    private readonly object rowLock = new object();                  // protects pendingRows
+    private List<PoseRow> pendingRows = new List<PoseRow>(256);      // filled by Update
+    private List<PoseRow> rowsToWrite = new List<PoseRow>(256);      // emptied by WriteQueuedRows
+    private readonly StringBuilder rowText = new StringBuilder(8192);
+
+    // Main thread only: the last pose that was different, and when it changed
+    private Vector3 lastPos, lastRot;
+    private double lastPoseChange = double.NegativeInfinity;
 
     // Distance walked (main thread only, copied to snapDistance for the log thread)
     private double totalDistance;       // metres walked in the physical playspace (XZ plane)
@@ -86,8 +105,6 @@ public class DataTracker : MonoBehaviour
         WriteRow(eventWriter, FormatTime(), DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture), "Full Bend Radius",
             PlaySpaceCurve.FullBendRadius.ToString("F4", CultureInfo.InvariantCulture), FormatDistance(0));
 
-        snapCurvature = PlaySpaceCurve.Curvature;   // So the first row, written before the first Update, has a real value
-
         running = true;
         logThread = new Thread(LogLoop) { IsBackground = true };
         logThread.Start();
@@ -103,7 +120,37 @@ public class DataTracker : MonoBehaviour
 
         UpdateDistance(IRLPos);
 
-        lock (snapLock) { snapPos = IRLPos; snapRot = Rot; snapDistance = totalDistance; snapCurvature = PlaySpaceCurve.Curvature; }
+        lock (snapLock) { snapDistance = totalDistance; }
+
+        QueueRow();
+    }
+
+    // Adds this frame's row. Time uses the same clock as PluxLog, so the two files line up.
+    private void QueueRow()
+    {
+        double now = clock.Elapsed.TotalSeconds;
+
+        // Unchanged pose for a while = headset asleep/off. A single unchanged frame doesn't count,
+        // so the pose is compared with the last different one and not just with the previous frame.
+        if (IRLPos != lastPos || Rot != lastRot)
+        {
+            lastPos = IRLPos;
+            lastRot = Rot;
+            lastPoseChange = now;
+        }
+
+        PoseRow row = new PoseRow
+        {
+            time = now,
+            wallClock = DateTime.Now,
+            tracked = now - lastPoseChange < frozenAfterSeconds,
+            pos = IRLPos,
+            rot = Rot,
+            curvature = PlaySpaceCurve.Curvature,
+            distance = totalDistance
+        };
+
+        lock (rowLock) { pendingRows.Add(row); }
     }
 
     // Runs every frame. Only horizontal (XZ) movement counts, so head bob / crouching
@@ -155,48 +202,57 @@ public class DataTracker : MonoBehaviour
     {
         while (running)
         {
-            LogData();
+            WriteQueuedRows();
             Thread.Sleep(Mathf.Max(10, (int)(logInterval * 1000f)));
         }
     }
-    private void LogData()
+    // Writes the queued rows. Pose cells are blank when not tracked, Curvature and DistanceWalked are always filled in.
+    private void WriteQueuedRows()
     {
-		Vector3 p, r;
-        double dist;
-		float curvature;
-		lock (snapLock) { p = snapPos; r = snapRot; dist = snapDistance; curvature = snapCurvature; }
-
-        // Same pose as the previous row = headset asleep/off -> leave pose cells blank
-		bool frozen = (p == lastLoggedPos && r == lastLoggedRot);
-		lastLoggedPos = p;
-		lastLoggedRot = r;
-		bool tracked = !frozen;
-
-        string px = "", py = "", pz = "", rx = "", ry = "", rz = "";
-        string curv = curvature.ToString("F4", CultureInfo.InvariantCulture);   // Radians per metre walked, + = the curve bends right. Always filled in, also when not tracked
-        if (tracked)
+        lock (rowLock)
         {
-            px = p.x.ToString("F4", CultureInfo.InvariantCulture);
-            py = p.y.ToString("F4", CultureInfo.InvariantCulture);
-            pz = p.z.ToString("F4", CultureInfo.InvariantCulture);
-            rx = r.x.ToString("F4", CultureInfo.InvariantCulture);
-            ry = r.y.ToString("F4", CultureInfo.InvariantCulture);
-            rz = r.z.ToString("F4", CultureInfo.InvariantCulture);
+            List<PoseRow> filled = pendingRows;
+            pendingRows = rowsToWrite;
+            rowsToWrite = filled;
         }
+        if (rowsToWrite.Count == 0) return;
+
+        rowText.Clear();
+        foreach (PoseRow row in rowsToWrite)
+        {
+            rowText.Append(row.time.ToString("F4", CultureInfo.InvariantCulture)).Append(delimiter)
+                .Append(row.wallClock.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture)).Append(delimiter) // Wall-clock time
+                .Append(row.tracked ? "1" : "0").Append(delimiter); // 1 = headset worn and tracked, 0 = not (pose is left blank when 0)
+
+            AppendPoseValue(row.pos.x, row.tracked);
+            AppendPoseValue(row.pos.y, row.tracked);
+            AppendPoseValue(row.pos.z, row.tracked);
+            AppendPoseValue(row.rot.x, row.tracked);
+            AppendPoseValue(row.rot.y, row.tracked);
+            AppendPoseValue(row.rot.z, row.tracked);
+
+            rowText.Append(row.curvature.ToString("F4", CultureInfo.InvariantCulture)).Append(delimiter) // Radians per metre walked, + = the curve bends right
+                .Append(FormatDistance(row.distance)) // Cumulative
+                .AppendLine();
+        }
+
+        PoseRow latest = rowsToWrite[rowsToWrite.Count - 1];
+        rowsToWrite.Clear();
 
         lock (writeLock)
         {
             if (dataWriter == null) return;
-            WriteRow(dataWriter,
-                FormatTime(),
-                DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture), // Wall-clock time, used to sync with heart rate/respiration data
-                tracked ? "1" : "0", // 1 = headset worn and tracked, 0 = not (pose is left blank when 0)
-                px, py, pz, rx, ry, rz, curv,
-                FormatDistance(dist)); // Cumulative, so it is filled in even when not tracked
+            dataWriter.Write(rowText.ToString());
         }
 
         if (logToConsole)
-            Debug.Log($"Pos: {p} Rot: {r} Distance: {dist:F2} m");
+            Debug.Log($"Pos: {latest.pos} Rot: {latest.rot} Distance: {latest.distance:F2} m");   // Latest row only, once per write
+    }
+
+    private void AppendPoseValue(float value, bool tracked)
+    {
+        if (tracked) rowText.Append(value.ToString("F4", CultureInfo.InvariantCulture));
+        rowText.Append(delimiter);
     }
 
     // Events get a time, the event name and the total distance at that moment
@@ -259,6 +315,7 @@ public class DataTracker : MonoBehaviour
     {
         running = false;
         if (logThread != null) { logThread.Join(1000); logThread = null; }
+        WriteQueuedRows();   // Rows that came in after the log thread's last pass
 
         // Final total as the last event row (does nothing on the second call, writer is already null)
         lock (snapLock) { snapDistance = totalDistance; }
